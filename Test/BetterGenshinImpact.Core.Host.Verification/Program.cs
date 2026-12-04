@@ -398,7 +398,7 @@ Require(tpTaskPlatform.TpConfig.ReviveStatueOfTheSeven is
         Math.Abs(tpTaskPlatform.TpConfig.HpRestoreDuration - 1) < 0.0001,
     "macOS TpTask composition did not restore the upstream runtime-only statue object.");
 TaskParameterPlatform.Configure(new MacTaskParameterPlatform(
-    autoFishingRuntimePlatform.GameCultureInfoName));
+    server.CommonSettings.GetOtherConfig().GameCultureInfoName));
 var craftingBenchPlatform = new MacGoToCraftingBenchRuntimePlatform(layout, imageRegionOcrService);
 GoToCraftingBenchRuntimePlatform.Configure(craftingBenchPlatform);
 CraftMaterialRuntimePlatform.Configure(new MacCraftMaterialRuntimePlatform(
@@ -3829,6 +3829,7 @@ static object RecordAcknowledgement(ref int count)
 static void StageCanonicalGameTaskAssets(string repositoryRoot, string destination)
 {
     var gameTaskRoot = Path.Combine(repositoryRoot, "BetterGenshinImpact", "GameTask");
+    CopyDirectory(Path.Combine(gameTaskRoot, "I18n"), Path.Combine(destination, "I18n"));
     var manifestPath = Path.Combine(
         repositoryRoot, "MacGI", "Resources", "game-task-assets.manifest");
     foreach (var line in File.ReadLines(manifestPath))

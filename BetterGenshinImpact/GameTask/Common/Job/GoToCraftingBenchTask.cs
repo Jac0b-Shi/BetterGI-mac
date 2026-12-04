@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BetterGenshinImpact.Core.Simulator.Extensions;
 using static BetterGenshinImpact.GameTask.Common.TaskControl;
+using BetterGenshinImpact.GameTask.I18n;
 using System.Globalization;
 using System.Linq;
 using BetterGenshinImpact.Helpers;
@@ -32,9 +33,7 @@ public class GoToCraftingBenchTask
 
     public GoToCraftingBenchTask()
     {
-        var stringLocalizer = TaskParameterPlatform.Current.GetStringLocalizer<GoToCraftingBenchTask>();
-        CultureInfo cultureInfo = new CultureInfo(TaskParameterPlatform.Current.GameCultureInfoName);
-        this.craftLocalizedString = stringLocalizer.WithCultureGet(cultureInfo, "合成");
+        this.craftLocalizedString = GameTextService.Instance.Get(GameTextKeys.Crafting.Craft);
     }
     
     public async Task GoCraftResin(string country, CancellationToken ct)

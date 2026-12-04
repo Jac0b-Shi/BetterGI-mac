@@ -1,3 +1,4 @@
+using BetterGenshinImpact.GameTask.I18n;
 using BetterGenshinImpact;
 using BetterGenshinImpact.Core.Abstractions.Recognition;
 using BetterGenshinImpact.Core.Abstractions.Runtime;
@@ -160,7 +161,9 @@ Assert("Farming stats enforces upstream primary-target cap",
         AllowFarmingCount = true, NormalMobCount = 1, EliteMobCount = 1, PrimaryTarget = "normal"
     }, out var capMessage) && capMessage.Contains("小怪超上限", StringComparison.Ordinal), capMessage);
 
-Console.WriteLine("Main UI recognition: real upstream Paimon template body");
+Console.WriteLine("Main UI recognition: real upstream Paimon template and revival detection");
+var verificationOcrService = new VerificationOcrService();
+BetterGenshinImpact.Core.Recognition.OCR.ImageRegionOcrPlatform.Configure(verificationOcrService);
 var paimonPath = Path.Combine(Directory.GetCurrentDirectory(), "BetterGenshinImpact", "GameTask", "Common",
     "Element", "Assets", "1920x1080", "paimon_menu.png");
 var confirmPath = Path.Combine(Directory.GetCurrentDirectory(), "BetterGenshinImpact", "GameTask", "AutoFight",
@@ -188,6 +191,13 @@ using (var paimonBgra = new Mat())
         using var region = new ImageRegion(capture.Clone(), 0, 0);
         Assert("Bv.IsInMainUi finds the actual upstream Paimon asset",
             Bv.IsInMainUi(region), "main UI was not recognized");
+        verificationOcrService.Text = "将被送往最近的传送锚点复苏";
+        Assert("Bv.IsInMainUi ignores revival explanation text",
+            Bv.IsInMainUi(region), "the explanation was mistaken for the revival button");
+        verificationOcrService.Text = "复 苏";
+        Assert("Bv.IsInMainUi rejects the revival button",
+            !Bv.IsInMainUi(region), "revival was mistaken for the main screen");
+        verificationOcrService.Text = null;
     }
     finally
     {
@@ -234,21 +244,11 @@ Assert("AutoFishing real MoveViewpointDown preserves movement/sleep order",
     recordingTaskControl.Calls.SequenceEqual(["move:0,500", "sleep:100"]),
     string.Join(" | ", recordingTaskControl.Calls));
 
-var originalUiCulture = CultureInfo.CurrentUICulture;
-try
-{
-    var fishingLocalizer = new EmbeddedResourceStringLocalizer<AutoFishingTask>();
-    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
-    Assert("AutoFishing uses the real English task resource",
-        fishingLocalizer["钓鱼"].Value == "Fishing", fishingLocalizer["钓鱼"].Value);
-    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hans");
-    Assert("AutoFishing uses the real Simplified Chinese task resource",
-        fishingLocalizer["上钩"].Value == "上钩", fishingLocalizer["上钩"].Value);
-}
-finally
-{
-    CultureInfo.CurrentUICulture = originalUiCulture;
-}
+var fishingText = new GameTextService(Path.Combine(AppContext.BaseDirectory, "GameTask", "I18n"));
+var fishingEnglish = fishingText.Get(GameTextKeys.Fishing.Fish, "en");
+var fishingChinese = fishingText.Get(GameTextKeys.Fishing.Bite, "zh-Hans");
+Assert("AutoFishing uses the real English game text", fishingEnglish == "Fishing", fishingEnglish);
+Assert("AutoFishing uses the real Simplified Chinese game text", fishingChinese == "上钩", fishingChinese);
 
 using (var fishBarFrame = new Mat(140, 1920, MatType.CV_8UC3, Scalar.Black))
 {
@@ -998,12 +998,12 @@ var requiredRuntimeAssetPaths = new HashSet<string>(StringComparer.Ordinal)
 // Complete package content is installed, not only the legacy SIFT sidecars.
 // B12.2 independently compares this set with the verified official NuGet archives.
 var mapPackagePaths = artifactsArray.EnumerateArray()
-    .Where(a => a.GetProperty("sourceId").GetString() == "bettergi-assets-map-1.0.26-nupkg")
+    .Where(a => a.GetProperty("sourceId").GetString() == "bettergi-assets-map-1.0.28-nupkg")
     .Select(a => a.GetProperty("destinationRelativePath").GetString()!).ToHashSet(StringComparer.Ordinal);
 var otherPackagePaths = artifactsArray.EnumerateArray()
     .Where(a => a.GetProperty("sourceId").GetString() == "bettergi-assets-other-1.0.31-nupkg")
     .Select(a => a.GetProperty("destinationRelativePath").GetString()!).ToHashSet(StringComparer.Ordinal);
-Assert("B11.6.1.4 complete Map 1.0.26 has 773 assets", mapPackagePaths.Count == 773, $"got {mapPackagePaths.Count}");
+Assert("B11.6.1.4 complete Map 1.0.28 has 773 assets", mapPackagePaths.Count == 773, $"got {mapPackagePaths.Count}");
 Assert("B11.6.1.4 complete Other 1.0.31 has 10 assets", otherPackagePaths.Count == 10, $"got {otherPackagePaths.Count}");
 requiredRuntimeAssetPaths.UnionWith(mapPackagePaths);
 requiredRuntimeAssetPaths.UnionWith(otherPackagePaths);
@@ -1444,7 +1444,7 @@ var lockedRuntimeRoot = Path.Combine(Path.GetTempPath(), "bgi-locked-runtime-" +
             $"expected={artifact.Sha256}, actual={actualSha256}");
     }
 
-    foreach (var packageId in new[] { "bettergi-assets-map-1.0.26-nupkg", "bettergi-assets-other-1.0.31-nupkg" })
+    foreach (var packageId in new[] { "bettergi-assets-map-1.0.28-nupkg", "bettergi-assets-other-1.0.31-nupkg" })
     {
         var source = downloaderLock.Sources.Single(s => s.Id == packageId);
         var archivePath = Path.Combine(sharedArchiveCacheDir, $"bettergi-{source.Sha256}.nupkg");
@@ -1729,8 +1729,6 @@ var b5SystemInfo = new VerificationSystemInfo();
 var defaultLogger = NullLogger<AutoPickAssets>.Instance;
 var triggerLogger = NullLogger<AutoPickTrigger>.Instance;
 GameTaskManagerPlatform.Configure(new VerificationGameTaskManagerPlatform(b5SystemInfo, triggerLogger));
-var verificationOcrService = new VerificationOcrService();
-BetterGenshinImpact.Core.Recognition.OCR.ImageRegionOcrPlatform.Configure(verificationOcrService);
 BetterGenshinImpact.GameTask.Model.TaskParameterPlatform.Configure(
     new VerificationTaskParameterPlatform("zh-CN"));
 
@@ -1770,9 +1768,7 @@ using (var artifactCard = Cv2.ImRead(Path.Combine(
 {
     var artifactTask = new AutoArtifactSalvageTask(
         new AutoArtifactSalvageTaskParam(5, null, null, null, null,
-            new CultureInfo("zh-Hans"),
-            BetterGenshinImpact.GameTask.Model.TaskParameterPlatform.Current
-                .GetStringLocalizer<AutoArtifactSalvageTask>()),
+            new CultureInfo("zh-Hans")),
         artifactOcrFactory.Service,
         1,
         NullLogger<AutoArtifactSalvageTask>.Instance);
@@ -1867,11 +1863,11 @@ var avatarScenarios = new[]
 {
     new AvatarRecognitionScenario("别人进我世界_2人.png", "9f11e9762332f7dddcd3e926dbc7c4d7330e43d083d060ca929b2382e7c04b2f", 2, true, ["阿蕾奇诺", "钟离"]),
     new AvatarRecognitionScenario("别人进我世界_3人.png", "b1f422e70fd4c59f664824982d3381c39e849630bcd8f5c2440bbfd643a3ea6f", 3, true, ["阿蕾奇诺", "钟离"]),
-    new AvatarRecognitionScenario("别人进我世界_4人.png", "d906980dc59cce2fe3a79644fc44dacd29ab86961eb3dca39c7e84bd9c66c280", 3, true, ["阿蕾奇诺"]),
-    new AvatarRecognitionScenario("别人进我世界_4人_2.png", "3557d084f5b5250dc1590c9dd5ed1b3fd7246b76542a6cf90ad9100138b01718", 3, true, ["阿蕾奇诺"]),
+    new AvatarRecognitionScenario("别人进我世界_4人.png", "d906980dc59cce2fe3a79644fc44dacd29ab86961eb3dca39c7e84bd9c66c280", 4, true, ["阿蕾奇诺"]),
+    new AvatarRecognitionScenario("别人进我世界_4人_2.png", "3557d084f5b5250dc1590c9dd5ed1b3fd7246b76542a6cf90ad9100138b01718", 4, true, ["阿蕾奇诺"]),
     new AvatarRecognitionScenario("我进别人世界_2人.png", "04ab814db9f26005f1d84fa2b8536223fef7c14b0800a13d1fb73cb6ab7a96eb", 2, false, ["阿蕾奇诺", "钟离"]),
     new AvatarRecognitionScenario("我进别人世界_3人.png", "40cbb476bbe21cace4317310d419de1d4273ba588b5b2bc1fdf079b0146a4b48", 3, false, ["阿蕾奇诺"]),
-    new AvatarRecognitionScenario("我进别人世界_4人.png", "93d602f695b958374bb7c15fb07cea7fa227a0349fcb5e15b74abc952d3f14a5", 3, false, ["阿蕾奇诺"])
+    new AvatarRecognitionScenario("我进别人世界_4人.png", "93d602f695b958374bb7c15fb07cea7fa227a0349fcb5e15b74abc952d3f14a5", 4, false, ["阿蕾奇诺"])
 };
 var visualAutoFightConfig = new AutoFightConfig();
 foreach (var scenario in avatarScenarios)
@@ -2972,7 +2968,7 @@ try
 
     // Stage the navigation fixture from the same frozen package as production.
     var mapStageSource = downloaderLock.Sources.Single(source =>
-        source.Id == "bettergi-assets-map-1.0.26-nupkg");
+        source.Id == "bettergi-assets-map-1.0.28-nupkg");
     var mapStagePaths = new HashSet<string>(StringComparer.Ordinal)
     {
         "Assets/Map/Teyvat/mapback_info.json",
@@ -3840,14 +3836,16 @@ sealed class VerificationOcrService : BetterGenshinImpact.Core.Recognition.OCR.I
 {
     public string Ocr(Mat mat) => string.Empty;
     public string OcrWithoutDetector(Mat mat) => string.Empty;
-    public BetterGenshinImpact.Core.Recognition.OCR.OcrResult OcrResult(Mat mat) => new([]);
+    public string? Text { get; set; }
+    public BetterGenshinImpact.Core.Recognition.OCR.OcrResult OcrResult(Mat mat) =>
+        Text == null
+            ? new([])
+            : new([new(new RotatedRect(new Point2f(30, 15), new Size2f(40, 20), 0), Text, 1)]);
 }
 
 sealed class VerificationTaskParameterPlatform(string gameCultureInfoName) : BetterGenshinImpact.GameTask.Model.ITaskParameterPlatform
 {
     public string GameCultureInfoName { get; } = gameCultureInfoName;
-    public Microsoft.Extensions.Localization.IStringLocalizer<T> GetStringLocalizer<T>() =>
-        new BetterGenshinImpact.Core.Infrastructure.EmbeddedResourceStringLocalizer<T>();
 }
 
 sealed record AvatarRecognitionScenario(

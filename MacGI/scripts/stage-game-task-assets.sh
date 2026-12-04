@@ -28,6 +28,9 @@ while IFS= read -r entry; do
   ${assets_found} || { print -u2 "Manifest task has no Assets directory: ${entry}"; exit 5; }
 done < ${manifest}
 
+mkdir -p ${destination}/I18n
+cp ${source_root}/I18n/*.json ${destination}/I18n/
+
 count=$(find ${destination} -type f | wc -l | tr -d ' ')
 (( count > 0 )) || { print -u2 "No GameTask assets were staged"; exit 6; }
 while IFS= read -r staged_file; do

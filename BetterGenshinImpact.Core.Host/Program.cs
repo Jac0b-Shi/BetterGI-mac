@@ -113,9 +113,9 @@ using var loggerFactory = LoggerFactory.Create(builder => builder.AddSimpleConso
     options.SingleLine = true;
     options.TimestampFormat = "HH:mm:ss.fff ";
 }));
+var initialOtherConfig = server.CommonSettings.GetOtherConfig();
 var scriptHostServices = new MacScriptHostServices(loggerFactory);
-scriptHostServices.SetServerTimeZoneOffset(
-    server.CommonSettings.GetOtherConfig().ServerTimeZoneOffset);
+scriptHostServices.SetServerTimeZoneOffset(initialOtherConfig.ServerTimeZoneOffset);
 ScriptHostServices.Configure(scriptHostServices);
 ServerTimeHelper.Initialize(new ServerTimeProvider(TimeProvider.System, () => scriptHostServices.ServerTimeZoneOffset));
 server.AttachScriptHostServices(scriptHostServices);
@@ -138,7 +138,8 @@ server.AttachGameScreenshotAction(new MacGameScreenshotAction(
 var foregroundInputCoordinator = new ForegroundInputCoordinator(
     server.PlatformCallbacks, sessionToken, shutdown.Token);
 var imageRegionOcrService = new MacImageRegionOcrService(
-    layout, loggerFactory.CreateLogger<BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory>(), server.InferenceSettings.Active);
+    layout, loggerFactory.CreateLogger<BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory>(),
+    server.InferenceSettings.Active, initialOtherConfig.GameCultureInfoName);
 using var musicCoordinator = new MusicCoordinator(
     foregroundInputCoordinator,
     shutdown.Token,
@@ -376,8 +377,7 @@ GenshinRuntimePlatform.Configure(new MacGenshinRuntimePlatform(
     () => gameTaskManagerPlatform.SystemInfo, autoFishingRuntimePlatform,
     imageRegionOcrService, loggerFactory, autoSkipRuntimePlatform,
     mapMatchingMethod));
-TaskParameterPlatform.Configure(new MacTaskParameterPlatform(
-    autoFishingRuntimePlatform.GameCultureInfoName));
+TaskParameterPlatform.Configure(new MacTaskParameterPlatform(initialOtherConfig.GameCultureInfoName));
 server.AttachArtifactSalvagePreview(new ArtifactSalvagePreviewService(
     imageRegionOcrService,
     () => gameTaskManagerPlatform.SystemInfo,
@@ -415,7 +415,6 @@ ExitAndReloginPlatform.Configure(new MacExitAndReloginPlatform());
 var pathExecutorPlatform = new MacPathExecutorPlatform(
     layout, imageRegionOcrService,
     server.PlatformCallbacks, sessionToken, shutdown.Token);
-var initialOtherConfig = server.CommonSettings.GetOtherConfig();
 pathExecutorPlatform.SetAutoFetchDispatchAdventurersGuildCountry(
     initialOtherConfig.AutoFetchDispatchAdventurersGuildCountry);
 server.CommonSettings.AttachOtherConfigUpdated(otherConfig =>

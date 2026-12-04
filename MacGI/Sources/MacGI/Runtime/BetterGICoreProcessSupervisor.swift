@@ -233,8 +233,10 @@ struct BetterGICoreAutoSkipTriggerSettings: Sendable, Equatable {
     let customPriorityOptionsEnabled: Bool
     let customPriorityOptions: String
     let autoHangoutEventEnabled: Bool
+    let autoHangoutCharacterChoose: String
+    let autoHangoutCharacters: [String]
+    let autoHangoutEndings: [String: [String]]
     let autoHangoutEndChoose: String
-    let autoHangoutEndChooseOptions: [String]
     let autoHangoutChooseOptionSleepDelay: Int
     let autoHangoutPressSkipEnabled: Bool
     let submitGoodsEnabled: Bool
@@ -387,6 +389,7 @@ struct BetterGICoreCommonSettings: Sendable, Equatable {
     let mainBackgroundStretch: String
     let mainBackgroundStretchOptions: [String]
     let gameCultureInfoName: String
+    let gameCultureOptions: [String]
     let uiCultureInfoName: String
     let cultureOptions: [String]
     let mapMatchingMethod: String
@@ -1479,6 +1482,7 @@ actor BetterGICoreProcessSupervisor {
               let mainBackgroundStretchOptions =
                 result["mainBackgroundStretchOptions"] as? [String],
               let gameCultureInfoName = result["gameCultureInfoName"] as? String,
+              let gameCultureOptions = result["gameCultureOptions"] as? [String],
               let uiCultureInfoName = result["uiCultureInfoName"] as? String,
               let cultureOptions = result["cultureOptions"] as? [String],
               let mapMatchingMethod = result["mapMatchingMethod"] as? String,
@@ -1536,6 +1540,7 @@ actor BetterGICoreProcessSupervisor {
             mainBackgroundStretch: mainBackgroundStretch,
             mainBackgroundStretchOptions: mainBackgroundStretchOptions,
             gameCultureInfoName: gameCultureInfoName,
+            gameCultureOptions: gameCultureOptions,
             uiCultureInfoName: uiCultureInfoName,
             cultureOptions: cultureOptions,
             mapMatchingMethod: mapMatchingMethod,
@@ -2465,6 +2470,7 @@ actor BetterGICoreProcessSupervisor {
                 "customPriorityOptionsEnabled": settings.customPriorityOptionsEnabled,
                 "customPriorityOptions": settings.customPriorityOptions,
                 "autoHangoutEventEnabled": settings.autoHangoutEventEnabled,
+                "autoHangoutCharacterChoose": settings.autoHangoutCharacterChoose,
                 "autoHangoutEndChoose": settings.autoHangoutEndChoose,
                 "autoHangoutChooseOptionSleepDelay": settings.autoHangoutChooseOptionSleepDelay,
                 "autoHangoutPressSkipEnabled": settings.autoHangoutPressSkipEnabled,
@@ -2732,7 +2738,9 @@ actor BetterGICoreProcessSupervisor {
               let customPriorityOptions = value["customPriorityOptions"] as? String,
               let autoHangoutEventEnabled = value["autoHangoutEventEnabled"] as? Bool,
               let autoHangoutEndChoose = value["autoHangoutEndChoose"] as? String,
-              let autoHangoutEndChooseOptions = value["autoHangoutEndChooseOptions"] as? [String],
+              let autoHangoutCharacterChoose = value["autoHangoutCharacterChoose"] as? String,
+              let autoHangoutCharacters = value["autoHangoutCharacters"] as? [String],
+              let autoHangoutEndings = value["autoHangoutEndings"] as? [String: [String]],
               let autoHangoutChooseOptionSleepDelay = value["autoHangoutChooseOptionSleepDelay"] as? Int,
               let autoHangoutPressSkipEnabled = value["autoHangoutPressSkipEnabled"] as? Bool,
               let submitGoodsEnabled = value["submitGoodsEnabled"] as? Bool,
@@ -2752,8 +2760,10 @@ actor BetterGICoreProcessSupervisor {
             customPriorityOptionsEnabled: customPriorityOptionsEnabled,
             customPriorityOptions: customPriorityOptions,
             autoHangoutEventEnabled: autoHangoutEventEnabled,
+            autoHangoutCharacterChoose: autoHangoutCharacterChoose,
+            autoHangoutCharacters: autoHangoutCharacters,
+            autoHangoutEndings: autoHangoutEndings,
             autoHangoutEndChoose: autoHangoutEndChoose,
-            autoHangoutEndChooseOptions: autoHangoutEndChooseOptions,
             autoHangoutChooseOptionSleepDelay: autoHangoutChooseOptionSleepDelay,
             autoHangoutPressSkipEnabled: autoHangoutPressSkipEnabled,
             submitGoodsEnabled: submitGoodsEnabled,
@@ -2976,14 +2986,14 @@ actor BetterGICoreProcessSupervisor {
             from: JSONSerialization.data(withJSONObject: result))
     }
 
-    func autoComboModels(provider: String, endpoint: String, apiKey: String) throws -> [String] {
+    func autoComboModels(provider: String, endpoint: String, apiKey: String) throws -> (models: [String], correctedEndpoint: String?) {
         let result = try requestSoloSettings(method: "combo.models.list", parameters: ["settings": [
             "provider": provider, "planningLlmEndpoint": endpoint, "apiKey": apiKey,
         ]])
         guard let object = result as? [String: Any], let models = object["models"] as? [String] else {
             throw BetterGICoreRPCError.protocolViolation("Invalid model list.")
         }
-        return models
+        return (models, object["correctedEndpoint"] as? String)
     }
 
     func autoFishingSettings() throws -> BetterGICoreAutoFishingSettings {

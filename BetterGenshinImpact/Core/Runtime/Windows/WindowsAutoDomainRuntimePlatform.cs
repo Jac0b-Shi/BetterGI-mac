@@ -9,7 +9,6 @@ using BetterGenshinImpact.GameTask.Common.Map;
 using NotifyService = BetterGenshinImpact.Service.Notification.Notify;
 using BetterGenshinImpact.Service.Notification.Model.Enum;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace BetterGenshinImpact.Core.Runtime.Windows;
@@ -18,9 +17,6 @@ public sealed class WindowsAutoDomainRuntimePlatform : IAutoDomainRuntimePlatfor
 {
     public ISystemInfo SystemInfo => TaskContext.Instance().SystemInfo;
     public IOcrService OcrService => OcrFactory.Paddle;
-    public IStringLocalizer<AutoDomainTask> StringLocalizer =>
-        App.GetService<IStringLocalizer<AutoDomainTask>>()
-        ?? throw new InvalidOperationException("AutoDomain localizer is unavailable.");
     public ILogger<AutoDomainTask> Logger => App.GetLogger<AutoDomainTask>();
 
     public BgiYoloPredictor CreateTreePredictor() => App.ServiceProvider

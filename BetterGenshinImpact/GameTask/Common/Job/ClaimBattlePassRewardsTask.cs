@@ -13,6 +13,7 @@ using BetterGenshinImpact.GameTask.Model.Area;
 using BetterGenshinImpact.GameTask.Model;
 using BetterGenshinImpact.Helpers;
 using BetterGenshinImpact.Helpers.Extensions;
+using BetterGenshinImpact.GameTask.I18n;
 using Microsoft.Extensions.Logging;
 using static BetterGenshinImpact.GameTask.Common.TaskControl;
 
@@ -31,9 +32,7 @@ public class ClaimBattlePassRewardsTask
 
     public ClaimBattlePassRewardsTask()
     {
-        var stringLocalizer = TaskParameterPlatform.Current.GetStringLocalizer<ClaimBattlePassRewardsTask>();
-        CultureInfo cultureInfo = new CultureInfo(TaskParameterPlatform.Current.GameCultureInfoName);
-        this.claimAllLocalizedStrings = ((string[])["一键", "领取"]).Select(i => stringLocalizer.WithCultureGet(cultureInfo, i)).ToArray();
+        this.claimAllLocalizedStrings = [GameTextService.Instance.Get(GameTextKeys.BattlePass.OneClick), GameTextService.Instance.Get(GameTextKeys.BattlePass.Claim)];
     }
 
     public async Task Start(CancellationToken ct)

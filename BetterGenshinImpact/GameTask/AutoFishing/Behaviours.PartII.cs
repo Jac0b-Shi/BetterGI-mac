@@ -1,3 +1,4 @@
+using BetterGenshinImpact.GameTask.I18n;
 using BetterGenshinImpact.Core.Recognition;
 using BetterGenshinImpact.Core.Recognition.ONNX;
 using BetterGenshinImpact.GameTask.AutoFishing.Model;
@@ -12,7 +13,6 @@ using Compunet.YoloSharp;
 using CsTrees;
 using CsTrees.Blackboard;
 using InputHub = BetterGenshinImpact.Core.Input.InputHub;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.ML.OnnxRuntime;
 using OpenCvSharp;
@@ -221,13 +221,13 @@ namespace BetterGenshinImpact.GameTask.AutoFishing
         [BlackboardKey(Access = Access.Write)]
         public BehaviourKeyAccess<bool> PitchReset { get; private set; } = null!;
 
-        private EnterFishingMode(string name, ILogger logger, IAutoFishingInput input, IItemIconRecognizer itemRecognizer, TimeProvider? timeProvider = null, CultureInfo? cultureInfo = null, IStringLocalizer? stringLocalizer = null) : base(name)
+        private EnterFishingMode(string name, ILogger logger, IAutoFishingInput input, IItemIconRecognizer itemRecognizer, TimeProvider? timeProvider = null, CultureInfo? cultureInfo = null) : base(name)
         {
             _logger = logger;
             _input = input;
             _itemRecognizer = itemRecognizer;
             _timeProvider = timeProvider ?? TimeProvider.System;
-            _fishingLocalizedString = stringLocalizer == null ? "钓鱼" : stringLocalizer.WithCultureGet(cultureInfo, "钓鱼");
+            _fishingLocalizedString = GameTextService.Instance.Get(GameTextKeys.Fishing.Fish, cultureInfo?.Name ?? GameTextService.BaseLanguage);
         }
 
         protected async override Task<Status> Update()

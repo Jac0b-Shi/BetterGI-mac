@@ -5,7 +5,7 @@ using BetterGenshinImpact.GameTask.Model;
 
 namespace BetterGenshinImpact.GameTask.AutoStygianOnslaught;
 
-public class AutoStygianOnslaughtParam:BaseTaskParam<AutoStygianOnslaughtTask>
+public class AutoStygianOnslaughtParam:BaseTaskParam
 {
    
     public int BossNum { get; set; }
@@ -60,18 +60,18 @@ public class AutoStygianOnslaughtParam:BaseTaskParam<AutoStygianOnslaughtTask>
         FightTeamName = config.FightTeamName;
         SetCombatStrategyPath(config.StrategyName, defaultStrategyName);
     }
-    public AutoStygianOnslaughtParam() : base(null, null)
+    public AutoStygianOnslaughtParam() : base(null)
     {
         SetDefault();
     }
-    public AutoStygianOnslaughtParam(string combatScriptBagPath) : base(null, null)
+    public AutoStygianOnslaughtParam(string combatScriptBagPath) : base(null)
     {
         SetDefault();
         CombatScriptBagPath=combatScriptBagPath;
     }
     public AutoStygianOnslaughtParam(
         AutoStygianOnslaughtConfig config, string? defaultStrategyName,
-        int artifactSalvageStar) : base(null, null)
+        int artifactSalvageStar) : base(null)
     {
         SetAutoStygianOnslaughtConfig(
             config ?? throw new ArgumentNullException(nameof(config)), defaultStrategyName);

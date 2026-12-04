@@ -222,17 +222,17 @@ public sealed class SoloTaskSettingsCatalog(RuntimeLayout layout)
 
     public async Task<object> FetchAutoComboModelsAsync(JObject settings, CancellationToken ct)
     {
-        var models = await AutoComboModelListFetcher.FetchAsync(
+        var (models, correctedEndpoint) = await AutoComboModelListFetcher.FetchAsync(
             settings["provider"]?.Value<string>() ?? AutoComboLlmProvider.Default,
             RequiredString(settings, "planningLlmEndpoint"), RequiredString(settings, "apiKey"), ct);
-        return new { models };
+        return new { models, correctedEndpoint };
     }
 
     private object SaveAutoCombo(JObject settings)
     {
         var provider = AutoComboLlmProvider.Normalize(settings["provider"]?.Value<string>());
         var endpoint = RequiredString(settings, "planningLlmEndpoint").Trim();
-        if (endpoint.Length > 0 &&
+        if (provider != AutoComboLlmProvider.FishRelief && endpoint.Length > 0 &&
             (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
              uri.Scheme is not ("http" or "https") ||
              (uri.Scheme == "http" && !uri.IsLoopback) ||

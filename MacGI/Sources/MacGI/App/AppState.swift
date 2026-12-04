@@ -3966,6 +3966,7 @@ final class AppState: ObservableObject {
         customPriorityOptionsEnabled: Bool? = nil,
         customPriorityOptions: String? = nil,
         autoHangoutEventEnabled: Bool? = nil,
+        autoHangoutCharacterChoose: String? = nil,
         autoHangoutEndChoose: String? = nil,
         autoHangoutChooseOptionSleepDelay: Int? = nil,
         autoHangoutPressSkipEnabled: Bool? = nil,
@@ -3992,8 +3993,10 @@ final class AppState: ObservableObject {
                 customPriorityOptionsEnabled ?? current.customPriorityOptionsEnabled,
             customPriorityOptions: customPriorityOptions ?? current.customPriorityOptions,
             autoHangoutEventEnabled: autoHangoutEventEnabled ?? current.autoHangoutEventEnabled,
+            autoHangoutCharacterChoose: autoHangoutCharacterChoose ?? current.autoHangoutCharacterChoose,
+            autoHangoutCharacters: current.autoHangoutCharacters,
+            autoHangoutEndings: current.autoHangoutEndings,
             autoHangoutEndChoose: autoHangoutEndChoose ?? current.autoHangoutEndChoose,
-            autoHangoutEndChooseOptions: current.autoHangoutEndChooseOptions,
             autoHangoutChooseOptionSleepDelay:
                 autoHangoutChooseOptionSleepDelay ?? current.autoHangoutChooseOptionSleepDelay,
             autoHangoutPressSkipEnabled:
@@ -4413,6 +4416,7 @@ final class AppState: ObservableObject {
             mainBackgroundStretchOptions: current.mainBackgroundStretchOptions,
             gameCultureInfoName:
                 gameCultureInfoName ?? current.gameCultureInfoName,
+            gameCultureOptions: current.gameCultureOptions,
             uiCultureInfoName:
                 uiCultureInfoName ?? current.uiCultureInfoName,
             cultureOptions: current.cultureOptions,
@@ -4573,10 +4577,13 @@ final class AppState: ObservableObject {
         Task { [weak self] in
             defer { self?.autoComboModelsLoading = false }
             do {
-                let models = try await supervisor.autoComboModels(provider: provider, endpoint: endpoint, apiKey: key)
+                let result = try await supervisor.autoComboModels(provider: provider, endpoint: endpoint, apiKey: key)
                 guard self?.autoComboProviderDraft == provider, self?.autoComboEndpointDraft == endpoint,
                       self?.autoComboAPIKeyDraft == key else { return }
-                self?.autoComboModels = models
+                if let correctedEndpoint = result.correctedEndpoint {
+                    self?.autoComboEndpointDraft = correctedEndpoint
+                }
+                self?.autoComboModels = result.models
             } catch { self?.addLog(.error, "获取模型列表失败：\(error.localizedDescription)") }
         }
     }
