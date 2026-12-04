@@ -1,11 +1,13 @@
-using BetterGenshinImpact.Core.Infrastructure;
+using BetterGenshinImpact.GameTask.I18n;
 using BetterGenshinImpact.GameTask.Model;
-using Microsoft.Extensions.Localization;
 
 namespace BetterGenshinImpact.Core.Host.Runtime;
 
 public sealed class MacTaskParameterPlatform(string gameCultureInfoName) : ITaskParameterPlatform
 {
-    public string GameCultureInfoName { get; } = gameCultureInfoName;
-    public IStringLocalizer<T> GetStringLocalizer<T>() => new EmbeddedResourceStringLocalizer<T>();
+    private string _gameCultureInfoName = GameTextService.ResolveLanguage(gameCultureInfoName);
+    public string GameCultureInfoName => Volatile.Read(ref _gameCultureInfoName);
+
+    public void UpdateGameCulture(string value) =>
+        Volatile.Write(ref _gameCultureInfoName, GameTextService.ResolveLanguage(value));
 }

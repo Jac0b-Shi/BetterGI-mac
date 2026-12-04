@@ -159,10 +159,13 @@ public sealed class TriggerSettingsCatalog(RuntimeLayout layout)
         var customPriorityOptionsEnabled = RequiredBoolean(settings, "customPriorityOptionsEnabled");
         var customPriorityOptions = RequiredString(settings, "customPriorityOptions");
         var autoHangoutEventEnabled = RequiredBoolean(settings, "autoHangoutEventEnabled");
-        var autoHangoutEndChoose = RequiredString(settings, "autoHangoutEndChoose");
-        var hangoutOptions = HangoutConfig.Instance.HangoutOptionsTitleList;
-        if (autoHangoutEndChoose.Length > 0 && !hangoutOptions.Contains(autoHangoutEndChoose))
-            throw new ArgumentException("autoHangoutEndChoose has an unsupported value.");
+        var requestedEnding = RequiredString(settings, "autoHangoutEndChoose");
+        var requestedCharacter = settings.Value<string>("autoHangoutCharacterChoose") ?? string.Empty;
+        var (autoHangoutCharacterChoose, autoHangoutEndChoose) =
+            HangoutConfig.Instance.ResolveSelection(requestedCharacter, requestedEnding);
+        if ((requestedCharacter.Length > 0 && autoHangoutCharacterChoose.Length == 0)
+            || (requestedEnding.Length > 0 && autoHangoutEndChoose.Length == 0))
+            throw new ArgumentException("Unsupported hangout character or ending.");
         var autoHangoutChooseOptionSleepDelay = RequiredNonNegative(
             settings, "autoHangoutChooseOptionSleepDelay");
         var autoHangoutPressSkipEnabled = RequiredBoolean(settings, "autoHangoutPressSkipEnabled");
@@ -184,6 +187,7 @@ public sealed class TriggerSettingsCatalog(RuntimeLayout layout)
             config.CustomPriorityOptionsEnabled = customPriorityOptionsEnabled;
             config.CustomPriorityOptions = customPriorityOptions;
             config.AutoHangoutEventEnabled = autoHangoutEventEnabled;
+            config.AutoHangoutCharacterChoose = autoHangoutCharacterChoose;
             config.AutoHangoutEndChoose = autoHangoutEndChoose;
             config.AutoHangoutChooseOptionSleepDelay = autoHangoutChooseOptionSleepDelay;
             config.AutoHangoutPressSkipEnabled = autoHangoutPressSkipEnabled;
@@ -411,27 +415,34 @@ public sealed class TriggerSettingsCatalog(RuntimeLayout layout)
         "不选择选项",
     ];
 
-    private static object Describe(AutoSkipConfig config) => new
+    private static object Describe(AutoSkipConfig config)
     {
-        quicklySkipConversationsEnabled = config.QuicklySkipConversationsEnabled,
-        afterChooseOptionSleepDelay = config.AfterChooseOptionSleepDelay,
-        autoWaitDialogueOptionVoiceEnabled = config.AutoWaitDialogueOptionVoiceEnabled,
-        dialogueOptionVoiceMaxWaitSeconds = config.DialogueOptionVoiceMaxWaitSeconds,
-        beforeClickConfirmDelay = config.BeforeClickConfirmDelay,
-        autoGetDailyRewardsEnabled = config.AutoGetDailyRewardsEnabled,
-        autoReExploreEnabled = config.AutoReExploreEnabled,
-        clickChatOption = config.ClickChatOption,
-        clickChatOptionOptions = ClickChatOptions,
-        customPriorityOptionsEnabled = config.CustomPriorityOptionsEnabled,
-        customPriorityOptions = config.CustomPriorityOptions,
-        autoHangoutEventEnabled = config.AutoHangoutEventEnabled,
-        autoHangoutEndChoose = config.AutoHangoutEndChoose,
-        autoHangoutEndChooseOptions = HangoutConfig.Instance.HangoutOptionsTitleList,
-        autoHangoutChooseOptionSleepDelay = config.AutoHangoutChooseOptionSleepDelay,
-        autoHangoutPressSkipEnabled = config.AutoHangoutPressSkipEnabled,
-        submitGoodsEnabled = config.SubmitGoodsEnabled,
-        closePopupPagedEnabled = config.ClosePopupPagedEnabled,
-    };
+        var hangout = HangoutConfig.Instance;
+        var (character, ending) = hangout.ResolveSelection(config.AutoHangoutCharacterChoose, config.AutoHangoutEndChoose);
+        return new
+        {
+            quicklySkipConversationsEnabled = config.QuicklySkipConversationsEnabled,
+            afterChooseOptionSleepDelay = config.AfterChooseOptionSleepDelay,
+            autoWaitDialogueOptionVoiceEnabled = config.AutoWaitDialogueOptionVoiceEnabled,
+            dialogueOptionVoiceMaxWaitSeconds = config.DialogueOptionVoiceMaxWaitSeconds,
+            beforeClickConfirmDelay = config.BeforeClickConfirmDelay,
+            autoGetDailyRewardsEnabled = config.AutoGetDailyRewardsEnabled,
+            autoReExploreEnabled = config.AutoReExploreEnabled,
+            clickChatOption = config.ClickChatOption,
+            clickChatOptionOptions = ClickChatOptions,
+            customPriorityOptionsEnabled = config.CustomPriorityOptionsEnabled,
+            customPriorityOptions = config.CustomPriorityOptions,
+            autoHangoutEventEnabled = config.AutoHangoutEventEnabled,
+            autoHangoutCharacterChoose = character,
+            autoHangoutCharacters = hangout.HangoutCharacters,
+            autoHangoutEndings = hangout.HangoutEndings,
+            autoHangoutEndChoose = ending,
+            autoHangoutChooseOptionSleepDelay = config.AutoHangoutChooseOptionSleepDelay,
+            autoHangoutPressSkipEnabled = config.AutoHangoutPressSkipEnabled,
+            submitGoodsEnabled = config.SubmitGoodsEnabled,
+            closePopupPagedEnabled = config.ClosePopupPagedEnabled,
+        };
+    }
 
     private static object Describe(QuickTeleportConfig config) => new
     {

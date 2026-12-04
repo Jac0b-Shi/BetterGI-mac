@@ -3,7 +3,7 @@ using BetterGenshinImpact.GameTask.Model;
 
 namespace BetterGenshinImpact.GameTask.AutoLeyLineOutcrop;
 
-public class AutoLeyLineOutcropParam:BaseTaskParam<AutoLeyLineOutcropTask>
+public class AutoLeyLineOutcropParam:BaseTaskParam
 {
 
     // 刷取次数
@@ -69,17 +69,17 @@ public class AutoLeyLineOutcropParam:BaseTaskParam<AutoLeyLineOutcropTask>
         LeyLineOutcropType = config.LeyLineOutcropType;
     }
 
-    public AutoLeyLineOutcropParam() : base(null, null)
+    public AutoLeyLineOutcropParam() : base(null)
     {
         SetDefault();
     }
 
-    public AutoLeyLineOutcropParam(AutoLeyLineOutcropConfig config) : base(null, null)
+    public AutoLeyLineOutcropParam(AutoLeyLineOutcropConfig config) : base(null)
     {
         SetAutoLeyLineOutcropConfig(config ?? throw new ArgumentNullException(nameof(config)));
     }
     
-    public AutoLeyLineOutcropParam(int count, string country, string leyLineOutcropType) : base(null, null)
+    public AutoLeyLineOutcropParam(int count, string country, string leyLineOutcropType) : base(null)
     {
         SetDefault();
         this.Count = count;

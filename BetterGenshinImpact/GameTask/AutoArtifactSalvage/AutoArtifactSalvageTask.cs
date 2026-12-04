@@ -3,6 +3,7 @@ using MaskPoint = BetterGenshinImpact.Core.Mask.MaskPoint;
 #else
 using MaskPoint = System.Windows.Point;
 #endif
+using BetterGenshinImpact.GameTask.I18n;
 using BetterGenshinImpact.Core.Input;
 using BetterGenshinImpact.Core.Recognition;
 using BetterGenshinImpact.Core.Recognition.OCR;
@@ -20,7 +21,6 @@ using BetterGenshinImpact.Helpers.Extensions;
 using BetterGenshinImpact.Core.Mask;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.V8;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.ML.OnnxRuntime;
 using OpenCvSharp;
@@ -85,18 +85,19 @@ public class AutoArtifactSalvageTask : ISoloTask
         this.ocrService = ocrService ?? throw new ArgumentNullException(nameof(ocrService));
         this.assetScale = assetScale > 0 ? assetScale : throw new ArgumentOutOfRangeException(nameof(assetScale));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        var stringLocalizer = param.StringLocalizer;
         this.cultureInfo = param.GameCultureInfo;
-        quickSelectLocalizedString = stringLocalizer.WithCultureGet(cultureInfo, "快速选择");
+        var gameText = GameTextService.Instance;
+        var language = param.GameCultureInfo.Name;
+        quickSelectLocalizedString = gameText.Get(GameTextKeys.Artifact.QuickSelect, language);
         numOfStarLocalizedString =
         [
-            stringLocalizer.WithCultureGet(cultureInfo, "1星圣遗物"),
-            stringLocalizer.WithCultureGet(cultureInfo, "2星圣遗物"),
-            stringLocalizer.WithCultureGet(cultureInfo, "3星圣遗物"),
-            stringLocalizer.WithCultureGet(cultureInfo, "4星圣遗物")
+            gameText.Get(GameTextKeys.Artifact.Star1, language),
+            gameText.Get(GameTextKeys.Artifact.Star2, language),
+            gameText.Get(GameTextKeys.Artifact.Star3, language),
+            gameText.Get(GameTextKeys.Artifact.Star4, language)
         ];
 
-        artifactAffixStrDic = ArtifactAffix.DefaultStrDic.Select(kvp => new KeyValuePair<ArtifactAffixType, string>(kvp.Key, stringLocalizer.WithCultureGet(cultureInfo, kvp.Value))).ToFrozenDictionary();
+        artifactAffixStrDic = ArtifactAffix.GameTextKeyDic.Select(kvp => new KeyValuePair<ArtifactAffixType, string>(kvp.Key, gameText.Get(kvp.Value, language))).ToFrozenDictionary();
     }
 
 #if !BGI_PLATFORM_MAC
@@ -264,25 +265,26 @@ public class AutoArtifactSalvageTask : ISoloTask
             return;
         }
 
-        // 快速选择
-        using var ra3 = CaptureToRectArea();
-        var ocrList = ra3.FindMulti(RecognitionObject.Ocr(ra3.ToRect().CutLeftBottom(0.25, 0.1)));
-        bool quickSelectBtnFound = false;
-        foreach (var ocr in ocrList)
+        // 快速选择（按钮出现可能较慢，重试识别，最多 10 次）
+        var quickSelectBtnFound = await NewRetry.WaitForAction(() =>
         {
-            if (Regex.IsMatch(ocr.Text, quickSelectLocalizedString))
+            using var ra3 = CaptureToRectArea();
+            var quickSelectBtn = ra3.FindMulti(RecognitionObject.Ocr(ra3.ToRect().CutLeftBottom(0.25, 0.1)))
+                .FirstOrDefault(ocr => Regex.IsMatch(ocr.Text, quickSelectLocalizedString));
+            if (quickSelectBtn == null)
             {
-                quickSelectBtnFound = true;
-                ocr.Click();
-                await Delay(500, ct);
-                break;
+                return false;
             }
-        }
+
+            quickSelectBtn.Click();
+            return true;
+        }, ct, retryTimes: 10, delayMs: 500);
         if (!quickSelectBtnFound)
         {
-            logger.LogError("没有找到可匹配{regex}的按钮，终止分解", quickSelectLocalizedString);
+            logger.LogError("重试10次后仍没有找到可匹配{regex}的按钮，终止分解", quickSelectLocalizedString);
             return;
         }
+        await Delay(500, ct);
 
         // 确认选择
         // 5.5 变成反选

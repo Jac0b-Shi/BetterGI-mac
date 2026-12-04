@@ -337,11 +337,14 @@ struct SoloTasksPage: View {
                 Picker("", selection: $appState.autoComboProviderDraft) {
                     Text("OpenAI 兼容").tag("openai")
                     Text("Anthropic").tag("anthropic")
+                    Text("发鱼站").tag("fishrelief")
                 }.frame(width: 220)
             }
-            BGISettingLine(title: "模型服务地址", subtitle: "OpenAI 填写兼容端点；Anthropic 可留空使用官方服务") {
-                TextField("https://…/v1", text: $appState.autoComboEndpointDraft)
-                    .textFieldStyle(.roundedBorder).frame(width: 360)
+            if appState.autoComboProviderDraft != "fishrelief" {
+                BGISettingLine(title: "模型服务地址", subtitle: "OpenAI 填写兼容端点；Anthropic 可留空使用官方服务") {
+                    TextField("https://…/v1", text: $appState.autoComboEndpointDraft)
+                        .textFieldStyle(.roundedBorder).frame(width: 360)
+                }
             }
             BGISettingLine(title: "模型名称", subtitle: "使用服务端提供的模型标识") {
                 TextField("模型标识", text: $appState.autoComboModelDraft)
@@ -362,9 +365,11 @@ struct SoloTasksPage: View {
                         .disabled(appState.autoComboModelsLoading)
                 }
             }
-            BGISettingLine(title: "API 密钥", subtitle: "由 Core 配置持久化；不会写入 Swift 本地设置") {
-                SecureField("API Key", text: $appState.autoComboAPIKeyDraft)
-                    .textFieldStyle(.roundedBorder).frame(width: 360)
+            if appState.autoComboProviderDraft != "fishrelief" {
+                BGISettingLine(title: "API 密钥", subtitle: "") {
+                    SecureField("API Key", text: $appState.autoComboAPIKeyDraft)
+                        .textFieldStyle(.roundedBorder).frame(width: 360)
+                }
             }
             BGISettingLine(title: "额外提示词", subtitle: "追加到上游建树系统指令末尾") {
                 TextEditor(text: $appState.autoComboExtraPromptDraft)

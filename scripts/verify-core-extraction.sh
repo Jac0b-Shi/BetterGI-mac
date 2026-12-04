@@ -58,7 +58,7 @@ rg -q 'GoToSereniteaPotTask\(OneDragonFlowConfig config\)' \
   BetterGenshinImpact/GameTask/Common/Job/GoToSereniteaPotTask.cs \
   && rg -Uq 'new GoToSereniteaPotTask\(config\)[[:space:]]*\.Start' \
     BetterGenshinImpact/Model/OneDragonTaskItem.cs \
-  && rg -q 'TaskParameterPlatform\.Current\.GetStringLocalizer<CheckRewardsTask>' \
+  && rg -q 'GameTextService\.Instance\.Get\(GameTextKeys\.Rewards\.DailyClaimed\)' \
     BetterGenshinImpact/GameTask/Common/Job/CheckRewardsTask.cs \
   && rg -q 'TaskControlPlatform\.Current\.PressEscape\(\)' \
     BetterGenshinImpact/GameTask/Common/Job/ClaimMailRewardsTask.cs \

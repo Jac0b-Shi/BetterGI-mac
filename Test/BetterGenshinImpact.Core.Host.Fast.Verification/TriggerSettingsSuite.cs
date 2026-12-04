@@ -9,6 +9,7 @@ using BetterGenshinImpact.Core.Recognition;
 using BetterGenshinImpact.GameTask;
 using BetterGenshinImpact.GameTask.AutoPick;
 using BetterGenshinImpact.GameTask.AutoSkip;
+using BetterGenshinImpact.GameTask.AutoSkip.Assets;
 using BetterGenshinImpact.GameTask.Common.BgiVision;
 using BetterGenshinImpact.GameTask.MapMask;
 using BetterGenshinImpact.GameTask.Model;
@@ -199,9 +200,14 @@ public sealed class TriggerSettingsSuite : IVerificationSuite
                 "AutoPick save did not persist the five upstream text lists.");
 
             var initialAutoSkip = JObject.FromObject(catalog.Get("AutoSkip"));
-            var hangoutOptions = initialAutoSkip["autoHangoutEndChooseOptions"]?.Values<string>().ToArray();
-            var hangoutOption = hangoutOptions?.FirstOrDefault()
-                ?? throw new InvalidDataException("AutoSkip hangout option catalog is empty.");
+            const string hangoutCharacter = "琳妮特";
+            const string hangoutOption = "结局2:大成功！";
+            var hangoutOptions = initialAutoSkip["autoHangoutEndings"]?[hangoutCharacter]?.Values<string>().ToArray();
+            context.Require(
+                hangoutOptions?.Contains(hangoutOption) == true &&
+                HangoutConfig.Instance.ResolveSelection("", "琳妮特结局1:大成功!")
+                    == (hangoutCharacter, hangoutOption),
+                "Legacy hangout settings did not follow the ending title when its number changed.");
             context.Require(catalog.IsAvailable("AutoSkip") &&
                             initialAutoSkip.Value<string>("clickChatOption") == "优先选择第一个选项" &&
                             initialAutoSkip["clickChatOptionOptions"]?.Values<string>().Count() == 4 &&
@@ -221,6 +227,7 @@ public sealed class TriggerSettingsSuite : IVerificationSuite
                 customPriorityOptionsEnabled = true,
                 customPriorityOptions = "重要选项；确认",
                 autoHangoutEventEnabled = true,
+                autoHangoutCharacterChoose = hangoutCharacter,
                 autoHangoutEndChoose = hangoutOption,
                 autoHangoutChooseOptionSleepDelay = 300,
                 autoHangoutPressSkipEnabled = false,
@@ -373,7 +380,6 @@ public sealed class TriggerSettingsSuite : IVerificationSuite
         public bool IsEnabledByConfig { get; set; }
         public int Priority => 1;
         public bool IsExclusive => false;
-        public GameUiCategory SupportedGameUiCategory => GameUiCategory.Unknown;
         public bool SupportsGameUiCategory(GameUiCategory category) =>
             category is GameUiCategory.Unknown or GameUiCategory.BigMap;
         public void OnEnabled(object? options) { }

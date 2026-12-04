@@ -52,6 +52,7 @@ public sealed class MacGameTaskManagerPlatform(
         _autoSkipConfig.CustomPriorityOptionsEnabled = source.CustomPriorityOptionsEnabled;
         _autoSkipConfig.CustomPriorityOptions = source.CustomPriorityOptions;
         _autoSkipConfig.AutoHangoutEventEnabled = source.AutoHangoutEventEnabled;
+        _autoSkipConfig.AutoHangoutCharacterChoose = source.AutoHangoutCharacterChoose;
         _autoSkipConfig.AutoHangoutEndChoose = source.AutoHangoutEndChoose;
         _autoSkipConfig.AutoHangoutChooseOptionSleepDelay = source.AutoHangoutChooseOptionSleepDelay;
         _autoSkipConfig.AutoHangoutPressSkipEnabled = source.AutoHangoutPressSkipEnabled;

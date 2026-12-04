@@ -10,7 +10,7 @@ using BetterGenshinImpact.Core.Simulator.Extensions;
 using BetterGenshinImpact.GameTask.Common.Element.Assets;
 using BetterGenshinImpact.GameTask.Model.Area;
 using BetterGenshinImpact.Helpers;
-using Microsoft.Extensions.Localization;
+using BetterGenshinImpact.GameTask.I18n;
 using Microsoft.Extensions.Logging;
 using static BetterGenshinImpact.GameTask.Common.TaskControl;
 
@@ -27,9 +27,7 @@ public class ClaimEncounterPointsRewardsTask
 
     public ClaimEncounterPointsRewardsTask()
     {
-        IStringLocalizer<ClaimEncounterPointsRewardsTask> stringLocalizer = Model.TaskParameterPlatform.Current.GetStringLocalizer<ClaimEncounterPointsRewardsTask>();
-        CultureInfo cultureInfo = new CultureInfo(Model.TaskParameterPlatform.Current.GameCultureInfoName);
-        this.commissionsLocalizedString = stringLocalizer.WithCultureGet(cultureInfo, "委托");
+        this.commissionsLocalizedString = GameTextService.Instance.Get(GameTextKeys.Common.Commissions);
     }
 
     public async Task Start(CancellationToken ct)

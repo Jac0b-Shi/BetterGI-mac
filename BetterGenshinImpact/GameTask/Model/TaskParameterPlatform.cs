@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Localization;
 using System;
 using System.Threading;
 
@@ -7,7 +6,6 @@ namespace BetterGenshinImpact.GameTask.Model;
 public interface ITaskParameterPlatform
 {
     string GameCultureInfoName { get; }
-    IStringLocalizer<T> GetStringLocalizer<T>();
 }
 
 public static class TaskParameterPlatform

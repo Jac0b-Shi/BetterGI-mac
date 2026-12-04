@@ -23,7 +23,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.4" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="9.0.4" />
-    <PackageReference Include="Microsoft.Extensions.Localization" Version="9.0.4" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.21.0" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="1.21.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
@@ -287,7 +286,6 @@
     <Compile Include="../BetterGenshinImpact/GameTask/Model/Area/DesktopRegionInputPlatform.cs" Link="GameTask/Model/Area/DesktopRegionInputPlatform.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Model/Area/GameCaptureRegion.cs" Link="GameTask/Model/Area/GameCaptureRegion.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvImageIO.cs" Link="GameTask/Common/BgiVision/BvImageIO.cs" />
-    <Compile Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvResxHelper.cs" Link="GameTask/Common/BgiVision/BvResxHelper.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvMotionStatus.cs" Link="GameTask/Common/BgiVision/BvMotionStatus.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Common/BgiVision/GameUiCategory.cs" Link="GameTask/Common/BgiVision/GameUiCategory.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Model/Area/Converter/INodeConverter.cs" Link="GameTask/Model/Area/Converter/INodeConverter.cs" />
@@ -483,6 +481,9 @@
     <Compile Include="../BetterGenshinImpact/GameTask/AutoEat/AutoEatParam.cs" Link="GameTask/AutoEat/AutoEatParam.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/AutoEat/AutoEatTask.cs" Link="GameTask/AutoEat/AutoEatTask.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Model/BaseTaskParam.cs" Link="GameTask/Model/BaseTaskParam.cs" />
+    <Compile Include="../BetterGenshinImpact/GameTask/I18n/GameTextKeys.cs" Link="GameTask/I18n/GameTextKeys.cs" />
+    <Compile Include="../BetterGenshinImpact/GameTask/I18n/GameTextService.cs" Link="GameTask/I18n/GameTextService.cs" />
+    <Compile Include="../BetterGenshinImpact/GameTask/AutoPick/AutoPickFuzzyMatcher.cs" Link="GameTask/AutoPick/AutoPickFuzzyMatcher.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Model/TaskParameterPlatform.cs" Link="GameTask/Model/TaskParameterPlatform.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Model/GameUI/GridScreenExtensions.cs" Link="GameTask/Model/GameUI/GridScreenExtensions.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Model/GameUI/GridScreen.cs" Link="GameTask/Model/GameUI/GridScreen.cs" />
@@ -509,7 +510,6 @@
     <Compile Include="../BetterGenshinImpact/Core/Recognition/OpenCv/ArithmeticHelper.cs" Link="Core/Recognition/OpenCv/ArithmeticHelper.cs" />
     <Compile Include="../BetterGenshinImpact/Helpers/StringUtils.cs" Link="Helpers/StringUtils.cs" />
     <Compile Include="../BetterGenshinImpact/Helpers/RegexHelper.cs" Link="Helpers/RegexHelper.cs" />
-    <Compile Include="../BetterGenshinImpact/Helpers/CultureHelper.cs" Link="Helpers/CultureHelper.cs" />
     <Compile Include="../BetterGenshinImpact/Helpers/Extensions/EnumExtensions.cs" Link="Helpers/Extensions/EnumExtensions.cs" />
     <Compile Include="../BetterGenshinImpact/Helpers/ScriptObjectConverter.cs" Link="Helpers/ScriptObjectConverter.cs" />
     <Compile Include="../BetterGenshinImpact/GameTask/Common/Exceptions/HandledException.cs" Link="GameTask/Common/Exceptions/HandledException.cs" />
@@ -645,6 +645,10 @@
     <Compile Include="../BetterGenshinImpact/Core/Abstractions/Runtime/IOcrResourcePathResolver.cs" Link="Core/Abstractions/Runtime/IOcrResourcePathResolver.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../BetterGenshinImpact/GameTask/I18n/*.json" Link="GameTask/I18n/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- ==================== B9 Text Recognition Interfaces (linked shared source) ==================== -->
   <ItemGroup>
     <Compile Include="../BetterGenshinImpact/Core/Abstractions/Recognition/IAutoPickTextRecognizer.cs" Link="Core/Abstractions/Recognition/IAutoPickTextRecognizer.cs" />
@@ -675,7 +679,6 @@
   <ItemGroup>
     <Compile Include="Artifacts/ModelArtifactManifest.cs" />
     <Compile Include="Infrastructure/ArtifactDownloader.cs" />
-    <Compile Include="Infrastructure/EmbeddedResourceStringLocalizer.cs" />
     <None Include="Manifest/model-artifacts.manifest.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -687,106 +690,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoFishing/AutoFishingTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoFishing.AutoFishingTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoFishing/AutoFishingTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoFishing.AutoFishingTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoFishing/AutoFishingTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoFishing.AutoFishingTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoFishing/AutoFishingTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoFishing.AutoFishingTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoFishing/AutoFishingTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoFishing.AutoFishingTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoArtifactSalvage/AutoArtifactSalvageTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoArtifactSalvage.AutoArtifactSalvageTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoArtifactSalvage/AutoArtifactSalvageTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoArtifactSalvage.AutoArtifactSalvageTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoArtifactSalvage/AutoArtifactSalvageTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoArtifactSalvage.AutoArtifactSalvageTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoArtifactSalvage/AutoArtifactSalvageTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoArtifactSalvage.AutoArtifactSalvageTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoArtifactSalvage/AutoArtifactSalvageTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoArtifactSalvage.AutoArtifactSalvageTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoDomain/AutoDomainTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoDomain.AutoDomainTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoDomain/AutoDomainTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoDomain.AutoDomainTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoDomain/AutoDomainTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoDomain.AutoDomainTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoDomain/AutoDomainTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoDomain.AutoDomainTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoDomain/AutoDomainTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoDomain.AutoDomainTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoTrackPath/TpTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoTrackPath.TpTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoTrackPath/TpTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoTrackPath.TpTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoTrackPath/TpTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoTrackPath.TpTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoTrackPath/TpTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoTrackPath.TpTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/AutoTrackPath/TpTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.AutoTrackPath.TpTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvResxHelper.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.BgiVision.BvResxHelper.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvResxHelper.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.BgiVision.BvResxHelper.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvResxHelper.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.BgiVision.BvResxHelper.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvResxHelper.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.BgiVision.BvResxHelper.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/BgiVision/BvResxHelper.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.BgiVision.BvResxHelper.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimBattlePassRewardsTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimBattlePassRewardsTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimBattlePassRewardsTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimBattlePassRewardsTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimBattlePassRewardsTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimBattlePassRewardsTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimBattlePassRewardsTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimBattlePassRewardsTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimBattlePassRewardsTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimBattlePassRewardsTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/CheckRewardsTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.CheckRewardsTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/CheckRewardsTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.CheckRewardsTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/CheckRewardsTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.CheckRewardsTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/CheckRewardsTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.CheckRewardsTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/CheckRewardsTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.CheckRewardsTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimEncounterPointsRewardsTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimEncounterPointsRewardsTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimEncounterPointsRewardsTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimEncounterPointsRewardsTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimEncounterPointsRewardsTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimEncounterPointsRewardsTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimEncounterPointsRewardsTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimEncounterPointsRewardsTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/ClaimEncounterPointsRewardsTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.ClaimEncounterPointsRewardsTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToAdventurersGuildTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToAdventurersGuildTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToAdventurersGuildTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToAdventurersGuildTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToAdventurersGuildTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToAdventurersGuildTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToAdventurersGuildTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToAdventurersGuildTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToAdventurersGuildTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToAdventurersGuildTask.it.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToCraftingBenchTask.zh-Hans.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToCraftingBenchTask.zh-Hans.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToCraftingBenchTask.zh-Hant.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToCraftingBenchTask.zh-Hant.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToCraftingBenchTask.en.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToCraftingBenchTask.en.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToCraftingBenchTask.fr.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToCraftingBenchTask.fr.resources" />
-    <EmbeddedResource Include="../BetterGenshinImpact/GameTask/Common/Job/GoToCraftingBenchTask.it.resx"
-                      LogicalName="BetterGenshinImpact.GameTask.Common.Job.GoToCraftingBenchTask.it.resources" />
   </ItemGroup>
 
   <ItemGroup>

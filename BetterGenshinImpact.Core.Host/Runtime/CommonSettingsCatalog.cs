@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BetterGenshinImpact.Core.Config;
+using BetterGenshinImpact.GameTask.I18n;
 using Newtonsoft.Json.Linq;
 using SixLabors.ImageSharp;
 
@@ -71,8 +72,8 @@ public sealed class CommonSettingsCatalog(RuntimeLayout layout)
             root["pathingConditionConfig"] = pathing;
             var other = root["otherConfig"] as JsonObject ?? [];
             other["gameCultureInfoName"] = settings.Value<string>("gameCultureInfoName") is { } gameCulture
-                ? ValidateOption(gameCulture, "gameCultureInfoName", SupportedCultures)
-                : NormalizeCulture(other["gameCultureInfoName"]?.GetValue<string>());
+                ? ValidateOption(gameCulture, "gameCultureInfoName", GameTextService.SupportedLanguages)
+                : GameTextService.ResolveLanguage(other["gameCultureInfoName"]?.GetValue<string>());
             other["uiCultureInfoName"] = settings.Value<string>("uiCultureInfoName") is { } uiCulture
                 ? ValidateOption(uiCulture, "uiCultureInfoName", SupportedCultures)
                 : NormalizeCulture(other["uiCultureInfoName"]?.GetValue<string>());
@@ -213,7 +214,8 @@ public sealed class CommonSettingsCatalog(RuntimeLayout layout)
             mainBackgroundStretchOptions = MainBackgroundStretchOptions,
             mapMatchingMethod = ReadMapMatchingMethod(root),
             mapMatchingMethodOptions = MapMatchingMethods,
-            gameCultureInfoName = NormalizeCulture(other.GameCultureInfoName),
+            gameCultureInfoName = GameTextService.ResolveLanguage(other.GameCultureInfoName),
+            gameCultureOptions = GameTextService.SupportedLanguages,
             uiCultureInfoName = NormalizeCulture(other.UiCultureInfoName),
             cultureOptions = SupportedCultures,
             autoFetchDispatchCountry = other.AutoFetchDispatchAdventurersGuildCountry,
@@ -260,7 +262,7 @@ public sealed class CommonSettingsCatalog(RuntimeLayout layout)
     private static string NormalizeCulture(string? value) =>
         value is not null && SupportedCultures.Contains(value) ? value : "zh-Hans";
 
-    private static string ValidateOption(string value, string name, string[] options) =>
+    private static string ValidateOption(string value, string name, IReadOnlyList<string> options) =>
         options.Contains(value)
             ? value
             : throw new ArgumentException($"Unsupported {name}: {value}.");

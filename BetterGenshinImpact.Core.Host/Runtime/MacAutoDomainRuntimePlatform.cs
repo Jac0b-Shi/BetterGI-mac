@@ -6,7 +6,6 @@ using BetterGenshinImpact.GameTask.AutoDomain;
 using BetterGenshinImpact.GameTask.Model;
 using BetterGenshinImpact.GameTask.Model.Area;
 using BetterGenshinImpact.Service.Notification.Model.Enum;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
 using NotifyService = BetterGenshinImpact.Service.Notification.Notify;
@@ -20,8 +19,6 @@ public sealed class MacAutoDomainRuntimePlatform(
 {
     public ISystemInfo SystemInfo => systemInfo();
     public IOcrService OcrService => ocrService;
-    public IStringLocalizer<AutoDomainTask> StringLocalizer =>
-        TaskParameterPlatform.Current.GetStringLocalizer<AutoDomainTask>();
     public ILogger<AutoDomainTask> Logger { get; } = loggerFactory.CreateLogger<AutoDomainTask>();
 
     public BgiYoloPredictor CreateTreePredictor() =>

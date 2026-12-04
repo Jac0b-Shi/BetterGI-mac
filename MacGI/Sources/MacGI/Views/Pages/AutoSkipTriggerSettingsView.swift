@@ -138,15 +138,27 @@ struct AutoHangoutTriggerSettingsView: View {
                 settings.autoHangoutPressSkipEnabled
             ) { appState.saveAutoSkipTriggerSettings(autoHangoutPressSkipEnabled: $0) }
 
+            BGISettingLine(title: "邀约角色", subtitle: "") {
+                Picker("", selection: Binding(
+                    get: { settings.autoHangoutCharacterChoose },
+                    set: { character in
+                        appState.saveAutoSkipTriggerSettings(autoHangoutCharacterChoose: character, autoHangoutEndChoose: "")
+                    })) {
+                    Text("不指定角色").tag("")
+                    ForEach(settings.autoHangoutCharacters, id: \.self) { Text($0).tag($0) }
+                }
+                .labelsHidden()
+            }
+
             BGISettingLine(
-                title: "选择邀约分支（不支持气泡联想选择）",
+                title: "邀约结局（不支持气泡联想选择）",
                 subtitle: "会按照选择分支的关键词进行选项选择"
             ) {
                 Picker("", selection: Binding(
                     get: { settings.autoHangoutEndChoose },
                     set: { appState.saveAutoSkipTriggerSettings(autoHangoutEndChoose: $0) })) {
                     Text("不指定邀约分支").tag("")
-                    ForEach(settings.autoHangoutEndChooseOptions, id: \.self) {
+                    ForEach(settings.autoHangoutEndings[settings.autoHangoutCharacterChoose] ?? [], id: \.self) {
                         Text($0).tag($0)
                     }
                 }

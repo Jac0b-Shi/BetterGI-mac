@@ -1,5 +1,4 @@
 using BetterGenshinImpact.Core.Config;
-using BetterGenshinImpact.Core.Infrastructure;
 using BetterGenshinImpact.Core.Recognition.OCR;
 using BetterGenshinImpact.Core.Recognition.ONNX;
 using BetterGenshinImpact.GameTask.AutoFishing;
@@ -7,7 +6,6 @@ using BetterGenshinImpact.GameTask.Common;
 using BetterGenshinImpact.GameTask.Common.Job;
 using BetterGenshinImpact.GameTask.Model.Area;
 using BetterGenshinImpact.GameTask.Model;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
 using System.Text.Json;
@@ -34,15 +32,13 @@ public sealed class MacAutoFishingRuntimePlatform : IAutoFishingRuntimePlatform
         _systemInfoProvider = systemInfoProvider ?? throw new ArgumentNullException(nameof(systemInfoProvider));
         _recognition = recognition;
         _loggerFactory = loggerFactory;
-        (_config, GameCultureInfoName) = LoadConfig();
+        _config = LoadConfig();
     }
 
     public ISystemInfo SystemInfo => _systemInfoProvider();
     public AutoFishingConfig Config => Volatile.Read(ref _config);
-    public string GameCultureInfoName { get; }
     public IOcrService OcrService => _recognition;
     public ILogger<T> GetLogger<T>() => _loggerFactory.CreateLogger<T>();
-    public IStringLocalizer<T> GetStringLocalizer<T>() => new EmbeddedResourceStringLocalizer<T>();
     public BgiYoloPredictor CreateYoloPredictor(BgiOnnxModel model) =>
         _recognition.CreateYoloPredictor(model);
     public bool IsGameActive(out string activeProcessName)
@@ -82,20 +78,17 @@ public sealed class MacAutoFishingRuntimePlatform : IAutoFishingRuntimePlatform
             throw new IOException($"OpenCV failed to save AutoFishing screenshot '{safeName}'.");
     }
 
-    private (AutoFishingConfig Config, string Culture) LoadConfig()
+    private AutoFishingConfig LoadConfig()
     {
         var path = Path.Combine(_layout.UserPath, "config.json");
-        if (!File.Exists(path)) return (new AutoFishingConfig(), "zh-Hans");
+        if (!File.Exists(path)) return new AutoFishingConfig();
         var root = JsonNode.Parse(File.ReadAllText(path), documentOptions: new JsonDocumentOptions
         {
             AllowTrailingCommas = true,
             CommentHandling = JsonCommentHandling.Skip,
         }) as JsonObject ?? throw new InvalidDataException("User/config.json root must be an object.");
-        var config = root["autoFishingConfig"]?.Deserialize<AutoFishingConfig>(ConfigJson.Options)
+        return root["autoFishingConfig"]?.Deserialize<AutoFishingConfig>(ConfigJson.Options)
             ?? new AutoFishingConfig();
-        var culture = root["otherConfig"]?["gameCultureInfoName"]?.GetValue<string>() ?? "zh-Hans";
-        _ = System.Globalization.CultureInfo.GetCultureInfo(culture);
-        return (config, culture);
     }
 
     private bool ScreenshotUidCoverEnabled()

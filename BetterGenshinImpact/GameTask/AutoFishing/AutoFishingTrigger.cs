@@ -6,7 +6,6 @@ using CsTrees;
 using CsTrees.Blackboard;
 using CsTrees.Composites;
 using CsTrees.FluentBuilder;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
 using System;
@@ -121,7 +120,7 @@ namespace BetterGenshinImpact.GameTask.AutoFishing
                             .Leaf(() => new CheckFishingUserInterfaceBehaviour("检查是否在钓鱼界面", this))
                             .FailureIsSuccess("拉条循环")
                                 .Sequence("拉条", memory: true)
-                                    .CheckFishBite("检查上钩", _logger, ocrService, cultureInfo: autoFishingTaskParam.GameCultureInfo, stringLocalizer: autoFishingTaskParam.StringLocalizer)
+                                    .CheckFishBite("检查上钩", _logger, ocrService, cultureInfo: autoFishingTaskParam.GameCultureInfo)
                                     .RaiseHook("提竿", _logger, input)
                                     .GetFishBoxArea("等待拉条出现", _logger, false)
                                     .Fishing("钓鱼拉条", _logger, false, input)

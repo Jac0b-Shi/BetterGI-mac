@@ -376,8 +376,9 @@ GenshinRuntimePlatform.Configure(new MacGenshinRuntimePlatform(
     () => gameTaskManagerPlatform.SystemInfo, autoFishingRuntimePlatform,
     imageRegionOcrService, loggerFactory, autoSkipRuntimePlatform,
     mapMatchingMethod));
-TaskParameterPlatform.Configure(new MacTaskParameterPlatform(
-    autoFishingRuntimePlatform.GameCultureInfoName));
+var taskParameterPlatform = new MacTaskParameterPlatform(
+    server.CommonSettings.GetOtherConfig().GameCultureInfoName);
+TaskParameterPlatform.Configure(taskParameterPlatform);
 server.AttachArtifactSalvagePreview(new ArtifactSalvagePreviewService(
     imageRegionOcrService,
     () => gameTaskManagerPlatform.SystemInfo,
@@ -420,6 +421,8 @@ pathExecutorPlatform.SetAutoFetchDispatchAdventurersGuildCountry(
     initialOtherConfig.AutoFetchDispatchAdventurersGuildCountry);
 server.CommonSettings.AttachOtherConfigUpdated(otherConfig =>
 {
+    taskParameterPlatform.UpdateGameCulture(otherConfig.GameCultureInfoName);
+    GameTaskManager.RequestRefresh("AutoFish");
     scriptHostServices.SetServerTimeZoneOffset(otherConfig.ServerTimeZoneOffset);
     pathExecutorPlatform.SetAutoFetchDispatchAdventurersGuildCountry(
         otherConfig.AutoFetchDispatchAdventurersGuildCountry);

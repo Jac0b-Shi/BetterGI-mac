@@ -20,7 +20,7 @@ struct SettingsPage: View {
                         Picker("", selection: Binding(
                             get: { settings.gameCultureInfoName },
                             set: { appState.saveCommonSettings(gameCultureInfoName: $0) })) {
-                            ForEach(settings.cultureOptions, id: \.self) { Text($0).tag($0) }
+                            ForEach(settings.gameCultureOptions, id: \.self) { Text($0).tag($0) }
                         }
                         .labelsHidden()
                         .frame(width: 130)
