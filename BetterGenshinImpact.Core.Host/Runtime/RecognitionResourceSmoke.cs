@@ -1,4 +1,5 @@
 using BetterGenshinImpact.Core.Recognition;
+using BetterGenshinImpact.GameTask.I18n;
 using Newtonsoft.Json;
 using OpenCvSharp;
 
@@ -45,7 +46,19 @@ public static class RecognitionResourceSmoke
 
         if (configCount == 0)
             throw new InvalidDataException("Packaged GameTask contains no Recognition.json files.");
-        return new { recognitionConfigs = configCount, recognitionObjects = objectCount, captureSizes = 2 };
+        var gameText = new GameTextService(Path.Combine(gameTaskRoot, "I18n"));
+        foreach (var language in GameTextService.SupportedLanguages)
+        {
+            if (!gameText.TryGet(GameTextKeys.Common.Revive, language, out _))
+                throw new InvalidDataException($"Packaged game text is unavailable for {language}.");
+        }
+        return new
+        {
+            recognitionConfigs = configCount,
+            recognitionObjects = objectCount,
+            captureSizes = CaptureSizes.Length,
+            gameTextLanguages = GameTextService.SupportedLanguages.Count,
+        };
     }
 
     private static Mat LoadTemplate(

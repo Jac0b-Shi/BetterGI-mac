@@ -161,7 +161,9 @@ Assert("Farming stats enforces upstream primary-target cap",
         AllowFarmingCount = true, NormalMobCount = 1, EliteMobCount = 1, PrimaryTarget = "normal"
     }, out var capMessage) && capMessage.Contains("小怪超上限", StringComparison.Ordinal), capMessage);
 
-Console.WriteLine("Main UI recognition: real upstream Paimon template body");
+Console.WriteLine("Main UI recognition: real upstream Paimon template and revival detection");
+var verificationOcrService = new VerificationOcrService();
+BetterGenshinImpact.Core.Recognition.OCR.ImageRegionOcrPlatform.Configure(verificationOcrService);
 var paimonPath = Path.Combine(Directory.GetCurrentDirectory(), "BetterGenshinImpact", "GameTask", "Common",
     "Element", "Assets", "1920x1080", "paimon_menu.png");
 var confirmPath = Path.Combine(Directory.GetCurrentDirectory(), "BetterGenshinImpact", "GameTask", "AutoFight",
@@ -189,6 +191,13 @@ using (var paimonBgra = new Mat())
         using var region = new ImageRegion(capture.Clone(), 0, 0);
         Assert("Bv.IsInMainUi finds the actual upstream Paimon asset",
             Bv.IsInMainUi(region), "main UI was not recognized");
+        verificationOcrService.Text = "将被送往最近的传送锚点复苏";
+        Assert("Bv.IsInMainUi ignores revival explanation text",
+            Bv.IsInMainUi(region), "the explanation was mistaken for the revival button");
+        verificationOcrService.Text = "复 苏";
+        Assert("Bv.IsInMainUi rejects the revival button",
+            !Bv.IsInMainUi(region), "revival was mistaken for the main screen");
+        verificationOcrService.Text = null;
     }
     finally
     {
@@ -1720,8 +1729,6 @@ var b5SystemInfo = new VerificationSystemInfo();
 var defaultLogger = NullLogger<AutoPickAssets>.Instance;
 var triggerLogger = NullLogger<AutoPickTrigger>.Instance;
 GameTaskManagerPlatform.Configure(new VerificationGameTaskManagerPlatform(b5SystemInfo, triggerLogger));
-var verificationOcrService = new VerificationOcrService();
-BetterGenshinImpact.Core.Recognition.OCR.ImageRegionOcrPlatform.Configure(verificationOcrService);
 BetterGenshinImpact.GameTask.Model.TaskParameterPlatform.Configure(
     new VerificationTaskParameterPlatform("zh-CN"));
 
@@ -3829,7 +3836,11 @@ sealed class VerificationOcrService : BetterGenshinImpact.Core.Recognition.OCR.I
 {
     public string Ocr(Mat mat) => string.Empty;
     public string OcrWithoutDetector(Mat mat) => string.Empty;
-    public BetterGenshinImpact.Core.Recognition.OCR.OcrResult OcrResult(Mat mat) => new([]);
+    public string? Text { get; set; }
+    public BetterGenshinImpact.Core.Recognition.OCR.OcrResult OcrResult(Mat mat) =>
+        Text == null
+            ? new([])
+            : new([new(new RotatedRect(new Point2f(30, 15), new Size2f(40, 20), 0), Text, 1)]);
 }
 
 sealed class VerificationTaskParameterPlatform(string gameCultureInfoName) : BetterGenshinImpact.GameTask.Model.ITaskParameterPlatform

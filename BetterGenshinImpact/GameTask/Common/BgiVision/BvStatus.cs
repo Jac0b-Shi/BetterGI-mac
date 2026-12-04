@@ -74,18 +74,7 @@ public static partial class Bv
     }
 
     /// <summary>是否停在死亡界面（底部「复苏」按钮）。IsInRevivePrompt 只看上半屏，判不出这种界面。</summary>
-    internal static bool IsInReviveModal(ImageRegion region)
-    {
-        var list = region.FindMulti(new RecognitionObject
-        {
-            RecognitionType = RecognitionTypes.Ocr,
-            RegionOfInterest = ReviveButtonRoi(region)
-        });
-
-        string revival = GameTextService.Instance.Get(GameTextKeys.Common.Revive);
-
-        return list.Any(r => IsReviveButtonText(r.Text, revival));
-    }
+    internal static bool IsInReviveModal(ImageRegion region) => CheckReviveModal(region, click: false);
 
     /// <summary>死亡界面「复苏」按钮所在区域</summary>
     private static Rect ReviveButtonRoi(ImageRegion region)
@@ -287,7 +276,9 @@ public static partial class Bv
     /// </summary>
     /// <param name="region"></param>
     /// <returns></returns>
-    public static bool ClickIfInReviveModal(ImageRegion region)
+    public static bool ClickIfInReviveModal(ImageRegion region) => CheckReviveModal(region, click: true);
+
+    private static bool CheckReviveModal(ImageRegion region, bool click)
     {
         var list = region.FindMulti(new RecognitionObject
         {
@@ -295,21 +286,25 @@ public static partial class Bv
             RegionOfInterest = ReviveButtonRoi(region)
         });
 
-        string revival = GameTextService.Instance.Get(GameTextKeys.Common.Revive);
-
-        // 只点按钮本身：说明文字「将在最近拜访过的传送锚点或神像处复苏」也含「复苏」，点到它等于没点
-        var button = list.FirstOrDefault(r => IsReviveButtonText(r.Text, revival));
-        if (button == null)
+        try
         {
-            return false;
-        }
+            string revival = GameTextService.Instance.Get(GameTextKeys.Common.Revive);
+            // 文本说明同样含有「复苏」，只匹配按钮本身。
+            var button = list.FirstOrDefault(r => IsReviveButtonText(r.Text, revival));
+            if (click)
+            {
+                button?.Click();
+            }
 
-        using (button)
+            return button != null;
+        }
+        finally
         {
-            button.Click();
+            foreach (var match in list)
+            {
+                match.Dispose();
+            }
         }
-
-        return true;
     }
 
     /// <summary>这段文本是不是「复苏」按钮本身（允许带手柄图标等 1 个多余字符，用长度排除说明文字）</summary>
@@ -322,7 +317,8 @@ public static partial class Bv
         var label = Normalize(revival);
         // 只放行 1 个多余字符：实测「复苏完成」（4 字）不该算按钮，而按钮带图标最多多 1 个
         return label.Length > 0
-               && (normalized == label || (normalized.Contains(label) && normalized.Length <= label.Length + 1));
+               && normalized.Length <= label.Length + 1
+               && normalized.Contains(label, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
