@@ -4,6 +4,7 @@ using BetterGenshinImpact.Core.Recognition.OCR;
 using BetterGenshinImpact.Core.Recognition.ONNX;
 using BetterGenshinImpact.Core.Runtime.Portable;
 using BetterGenshinImpact.GameTask.AutoPick;
+using BetterGenshinImpact.GameTask.I18n;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
 using BetterGenshinImpact.Core.Abstractions.Recognition;
@@ -17,7 +18,11 @@ public sealed class MacImageRegionOcrService : IOcrService, IDisposable
     private readonly BgiOnnxFactory _onnxFactory;
     private readonly Lazy<OcrFactory> _factory;
 
-    public MacImageRegionOcrService(RuntimeLayout layout, ILogger<BgiOnnxFactory> logger, MacInferenceSettings? settings = null)
+    public MacImageRegionOcrService(
+        RuntimeLayout layout,
+        ILogger<BgiOnnxFactory> logger,
+        MacInferenceSettings? settings = null,
+        string gameLanguage = GameTextService.BaseLanguage)
     {
         _onnxFactory = new BgiOnnxFactory(
             new CpuOnnxRuntimePlatform(new ModelRootPathResolver(layout.RootPath),
@@ -26,7 +31,7 @@ public sealed class MacImageRegionOcrService : IOcrService, IDisposable
         {
             var resourceResolver = new OcrResourcePathResolver(layout.RootPath);
             var runtimeConfig = new MacCoreRuntimeAdapter(
-                new AutoPickConfig(), PaddleOcrModelConfig.V5Auto, "zh-CN");
+                new AutoPickConfig(), PaddleOcrModelConfig.V5Auto, GameTextService.ResolveLanguage(gameLanguage));
             return new OcrFactory(logger, _onnxFactory, runtimeConfig, resourceResolver);
         }, LazyThreadSafetyMode.ExecutionAndPublication);
     }
