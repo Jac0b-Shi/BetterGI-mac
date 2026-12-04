@@ -1863,11 +1863,11 @@ var avatarScenarios = new[]
 {
     new AvatarRecognitionScenario("别人进我世界_2人.png", "9f11e9762332f7dddcd3e926dbc7c4d7330e43d083d060ca929b2382e7c04b2f", 2, true, ["阿蕾奇诺", "钟离"]),
     new AvatarRecognitionScenario("别人进我世界_3人.png", "b1f422e70fd4c59f664824982d3381c39e849630bcd8f5c2440bbfd643a3ea6f", 3, true, ["阿蕾奇诺", "钟离"]),
-    new AvatarRecognitionScenario("别人进我世界_4人.png", "d906980dc59cce2fe3a79644fc44dacd29ab86961eb3dca39c7e84bd9c66c280", 3, true, ["阿蕾奇诺"]),
-    new AvatarRecognitionScenario("别人进我世界_4人_2.png", "3557d084f5b5250dc1590c9dd5ed1b3fd7246b76542a6cf90ad9100138b01718", 3, true, ["阿蕾奇诺"]),
+    new AvatarRecognitionScenario("别人进我世界_4人.png", "d906980dc59cce2fe3a79644fc44dacd29ab86961eb3dca39c7e84bd9c66c280", 4, true, ["阿蕾奇诺"]),
+    new AvatarRecognitionScenario("别人进我世界_4人_2.png", "3557d084f5b5250dc1590c9dd5ed1b3fd7246b76542a6cf90ad9100138b01718", 4, true, ["阿蕾奇诺"]),
     new AvatarRecognitionScenario("我进别人世界_2人.png", "04ab814db9f26005f1d84fa2b8536223fef7c14b0800a13d1fb73cb6ab7a96eb", 2, false, ["阿蕾奇诺", "钟离"]),
     new AvatarRecognitionScenario("我进别人世界_3人.png", "40cbb476bbe21cace4317310d419de1d4273ba588b5b2bc1fdf079b0146a4b48", 3, false, ["阿蕾奇诺"]),
-    new AvatarRecognitionScenario("我进别人世界_4人.png", "93d602f695b958374bb7c15fb07cea7fa227a0349fcb5e15b74abc952d3f14a5", 3, false, ["阿蕾奇诺"])
+    new AvatarRecognitionScenario("我进别人世界_4人.png", "93d602f695b958374bb7c15fb07cea7fa227a0349fcb5e15b74abc952d3f14a5", 4, false, ["阿蕾奇诺"])
 };
 var visualAutoFightConfig = new AutoFightConfig();
 foreach (var scenario in avatarScenarios)
