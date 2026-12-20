@@ -1271,8 +1271,8 @@ public partial class AutoSkipTrigger : ITaskTrigger
 
             if (UseBackgroundOperation && !AutoSkipRuntimePlatform.Current.IsGameActive())
             {
-                using var bannerRegion = content.CaptureRectArea.Derive(bbox);
-                AutoSkipRuntimePlatform.Current.BackgroundClick(bannerRegion);
+                using var outsideBanner = content.CaptureRectArea.Derive(100, 100);
+                AutoSkipRuntimePlatform.Current.BackgroundClick(outsideBanner);
             }
             else
             {

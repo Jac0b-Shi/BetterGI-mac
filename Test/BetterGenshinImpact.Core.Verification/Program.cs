@@ -191,12 +191,6 @@ using (var paimonBgra = new Mat())
         using var region = new ImageRegion(capture.Clone(), 0, 0);
         Assert("Bv.IsInMainUi finds the actual upstream Paimon asset",
             Bv.IsInMainUi(region), "main UI was not recognized");
-        verificationOcrService.Text = "将被送往最近的传送锚点复苏";
-        Assert("Bv.IsInMainUi ignores revival explanation text",
-            Bv.IsInMainUi(region), "the explanation was mistaken for the revival button");
-        verificationOcrService.Text = "复 苏";
-        Assert("Bv.IsInMainUi rejects the revival button",
-            !Bv.IsInMainUi(region), "revival was mistaken for the main screen");
         verificationOcrService.Text = null;
     }
     finally
@@ -1001,10 +995,10 @@ var mapPackagePaths = artifactsArray.EnumerateArray()
     .Where(a => a.GetProperty("sourceId").GetString() == "bettergi-assets-map-1.0.28-nupkg")
     .Select(a => a.GetProperty("destinationRelativePath").GetString()!).ToHashSet(StringComparer.Ordinal);
 var otherPackagePaths = artifactsArray.EnumerateArray()
-    .Where(a => a.GetProperty("sourceId").GetString() == "bettergi-assets-other-1.0.31-nupkg")
+    .Where(a => a.GetProperty("sourceId").GetString() == "bettergi-assets-other-1.0.32-nupkg")
     .Select(a => a.GetProperty("destinationRelativePath").GetString()!).ToHashSet(StringComparer.Ordinal);
 Assert("B11.6.1.4 complete Map 1.0.28 has 773 assets", mapPackagePaths.Count == 773, $"got {mapPackagePaths.Count}");
-Assert("B11.6.1.4 complete Other 1.0.31 has 10 assets", otherPackagePaths.Count == 10, $"got {otherPackagePaths.Count}");
+Assert("B11.6.1.4 complete Other 1.0.32 has 10 assets", otherPackagePaths.Count == 10, $"got {otherPackagePaths.Count}");
 requiredRuntimeAssetPaths.UnionWith(mapPackagePaths);
 requiredRuntimeAssetPaths.UnionWith(otherPackagePaths);
 var expectedLockedArtifactCount = manifestPhysicalPaths.Union(requiredRuntimeAssetPaths).Count();
@@ -1444,7 +1438,7 @@ var lockedRuntimeRoot = Path.Combine(Path.GetTempPath(), "bgi-locked-runtime-" +
             $"expected={artifact.Sha256}, actual={actualSha256}");
     }
 
-    foreach (var packageId in new[] { "bettergi-assets-map-1.0.28-nupkg", "bettergi-assets-other-1.0.31-nupkg" })
+    foreach (var packageId in new[] { "bettergi-assets-map-1.0.28-nupkg", "bettergi-assets-other-1.0.32-nupkg" })
     {
         var source = downloaderLock.Sources.Single(s => s.Id == packageId);
         var archivePath = Path.Combine(sharedArchiveCacheDir, $"bettergi-{source.Sha256}.nupkg");

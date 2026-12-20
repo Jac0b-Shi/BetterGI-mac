@@ -1,4 +1,5 @@
 using BetterGenshinImpact.Core.Host.Transport;
+using BetterGenshinImpact.Core.Script;
 using BetterGenshinImpact.Core.Script.Dependence;
 using BetterGenshinImpact.Core.Script.Utils;
 using Newtonsoft.Json;
@@ -9,9 +10,9 @@ namespace BetterGenshinImpact.Core.Host.Runtime;
 
 internal sealed class MacHtmlMask : IDisposable
 {
-    private static readonly TimeSpan CallbackTransportGrace = TimeSpan.FromSeconds(5);
+    private readonly CancellationToken _scriptToken;
     private readonly string _workDir;
-    private readonly Func<string, JObject?, TimeSpan?, JToken?> _invoke;
+    private readonly Func<string, JObject?, JToken?> _invoke;
     private readonly HashSet<string> _openedWindowIds = new(StringComparer.Ordinal);
     private bool _disposed;
 
@@ -22,24 +23,19 @@ internal sealed class MacHtmlMask : IDisposable
         CancellationToken cancellationToken)
         : this(
             workDir,
-            (method, parameters, responseTimeout) => callbacks.InvokeAsync(
-                    method, parameters, sessionToken, cancellationToken, responseTimeout)
+            (method, parameters) => callbacks.InvokeAsync(
+                    method, parameters, sessionToken, cancellationToken)
                 .GetAwaiter()
-                .GetResult())
+                .GetResult(), CancellationContext.Instance.Cts.Token)
     {
     }
 
     internal MacHtmlMask(
         string workDir,
-        Func<string, JObject?, JToken?> invoke)
-        : this(workDir, (method, parameters, _) => invoke(method, parameters))
+        Func<string, JObject?, JToken?> invoke,
+        CancellationToken scriptToken = default)
     {
-    }
-
-    internal MacHtmlMask(
-        string workDir,
-        Func<string, JObject?, TimeSpan?, JToken?> invoke)
-    {
+        _scriptToken = scriptToken;
         _workDir = Path.GetFullPath(workDir);
         _invoke = invoke;
     }
@@ -161,26 +157,46 @@ internal sealed class MacHtmlMask : IDisposable
     {
         if (timeoutMs < 0)
             throw new ArgumentOutOfRangeException(nameof(timeoutMs));
-        var parameters = MessageParameters(windowId, url, jsonData, requestId: null);
-        parameters["timeoutMs"] = timeoutMs;
-        var result = await Task.Run(() => RequireObject(
-            "htmlMask.request", parameters, ResponseTimeout(timeoutMs)));
-        return result.Value<string>("responseJSON");
+        _scriptToken.ThrowIfCancellationRequested();
+        var requestId = $"core-{Guid.NewGuid():N}";
+        var parameters = MessageParameters(windowId, url, jsonData, requestId);
+        var ticket = JObject.FromObject(new { windowId, requestId });
+        try
+        {
+            await Task.Run(() => RequireAcknowledgement("htmlMask.request", parameters), _scriptToken);
+            return await WaitForMessage(() => RequireObject("htmlMask.response", ticket)
+                .Value<string>("responseJSON"), timeoutMs);
+        }
+        finally
+        {
+            // Cleanup uses the session channel even when this script has stopped.
+            await Task.Run(() => _invoke("htmlMask.finishRequest", ticket));
+        }
     }
 
-    public async Task<string?> Receive(string windowId, int timeoutMs = 0)
+    public Task<string?> Receive(string windowId, int timeoutMs = 0)
     {
         if (timeoutMs < 0)
             throw new ArgumentOutOfRangeException(nameof(timeoutMs));
-        var result = await Task.Run(() => RequireObject(
-            "htmlMask.receive",
-            JObject.FromObject(new
-            {
-                windowId = RequiredId(windowId),
-                timeoutMs,
-            }),
-            ResponseTimeout(timeoutMs)));
-        return SerializeOptional(result["message"]);
+        return WaitForMessage(() => Poll(windowId), timeoutMs);
+    }
+
+    // Release the shared callback channel between checks so stop and window
+    // cleanup can run even when the caller requested an unlimited wait.
+    private async Task<string?> WaitForMessage(Func<string?> read, int timeoutMs)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (true)
+        {
+            var message = await Task.Run(read, _scriptToken);
+            _scriptToken.ThrowIfCancellationRequested();
+            if (message != null)
+                return message;
+            var delay = timeoutMs == 0 ? 50 : Math.Min(50, timeoutMs - elapsed.ElapsedMilliseconds);
+            if (delay <= 0)
+                return null;
+            await Task.Delay((int)delay, _scriptToken);
+        }
     }
 
     public string? Poll(string windowId)
@@ -286,17 +302,12 @@ internal sealed class MacHtmlMask : IDisposable
 
     private JObject RequireObject(
         string method,
-        JObject? parameters,
-        TimeSpan? responseTimeout = null)
+        JObject? parameters)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        return _invoke(method, parameters, responseTimeout) as JObject
+        return _invoke(method, parameters) as JObject
             ?? throw new InvalidDataException($"{method} did not return an object.");
     }
-
-    private static TimeSpan ResponseTimeout(int timeoutMs) => timeoutMs == 0
-        ? Timeout.InfiniteTimeSpan
-        : TimeSpan.FromMilliseconds(timeoutMs) + CallbackTransportGrace;
 
     private void RequireAcknowledgement(string method, JObject parameters)
     {

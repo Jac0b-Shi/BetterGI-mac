@@ -1,4 +1,5 @@
 using BetterGenshinImpact.Core.Recognition;
+using BetterGenshinImpact.GameTask.AutoBoss;
 using BetterGenshinImpact.GameTask.I18n;
 using Newtonsoft.Json;
 using OpenCvSharp;
@@ -15,6 +16,15 @@ public static class RecognitionResourceSmoke
         var gameTaskRoot = Path.Combine(runtimeRoot, "GameTask");
         if (!Directory.Exists(gameTaskRoot))
             throw new DirectoryNotFoundException($"Runtime GameTask root is missing: {gameTaskRoot}");
+
+        var bosses = AutoBossRouteCatalog.Entries;
+        if (bosses.Count == 0)
+            throw new InvalidDataException("Packaged AutoBoss route catalog is empty.");
+        foreach (var route in bosses.SelectMany(AutoBossRouteCatalog.EnumerateRouteFiles))
+        {
+            if (!AutoBossAssets.Exists(route))
+                throw new FileNotFoundException("Missing packaged AutoBoss route.", AutoBossAssets.ResolvePath(route));
+        }
 
         var configCount = 0;
         var objectCount = 0;
@@ -54,6 +64,7 @@ public static class RecognitionResourceSmoke
         }
         return new
         {
+            autoBossCount = bosses.Count,
             recognitionConfigs = configCount,
             recognitionObjects = objectCount,
             captureSizes = CaptureSizes.Length,

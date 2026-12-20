@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "artifactSetVersion": "0.67.2-alpha.3-model-1.0.41-map-1.0.28-other-1.0.31",
+  "artifactSetVersion": "0.68.0-model-1.0.41-map-1.0.28-other-1.0.32",
   "sources": [
     {
       "id": "bettergi-release-0.62.0-portable-7z",
@@ -33,18 +33,18 @@
       }
     },
     {
-      "id": "bettergi-assets-other-1.0.31-nupkg",
+      "id": "bettergi-assets-other-1.0.32-nupkg",
       "type": "archive",
-      "url": "https://api.nuget.org/v3-flatcontainer/bettergi.assets.other/1.0.31/bettergi.assets.other.1.0.31.nupkg",
-      "sha256": "4fcc1a09352ec54f7701d04ec3565642e361acbe535d2d3b44b162273cc822ef",
+      "url": "https://api.nuget.org/v3-flatcontainer/bettergi.assets.other/1.0.32/bettergi.assets.other.1.0.32.nupkg",
+      "sha256": "b6c642e156c9d69db4b836bed10b08cdf5f9e37292768dcb0905775361f0f5ea",
       "format": "nupkg",
-      "sizeBytes": 248143,
+      "sizeBytes": 248149,
       "memberCount": 17,
       "provenance": {
         "project": "babalae/bettergi-libraries",
-        "releaseTag": "BetterGI.Assets.Other/1.0.31",
-        "commitSha": "a8984ce03c130790d5763f226e79d4367cd0e8b9",
-        "publishedAt": "2026-11-06T16:49:39.967+00:00"
+        "releaseTag": "BetterGI.Assets.Other/1.0.32",
+        "commitSha": "c489d2176462e176b9fadad24acae6f330f4dfb3",
+        "publishedAt": "2026-11-23T17:06:22.013+00:00"
       }
     },
     {
@@ -79,92 +79,92 @@
     },
     {
       "destinationRelativePath": "Assets/Audios/b_101.f1304dc4.mp3",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Audios/b_101.f1304dc4.mp3",
       "sizeBytes": 134974,
       "sha256": "ef421fb0d8166c124cd7331f26cf5cc1558276d7f457a1914554d2057efb48c5",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
     {
       "destinationRelativePath": "Assets/Config/Skip/default_pause_options.json",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Config/Skip/default_pause_options.json",
       "sizeBytes": 1594,
       "sha256": "212962f57e0bb0c04d9c3af062be53ddd929573f0399bc29b4476ec646f2ef65",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
     {
       "destinationRelativePath": "Assets/Config/Skip/pause_options.json",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Config/Skip/pause_options.json",
       "sizeBytes": 245,
       "sha256": "fcc7d1e985862f0e3b0cc59cad7312642f7e96a318a73fc7646c093701a08b5b",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
     {
       "destinationRelativePath": "Assets/Config/Skip/select_options.json",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Config/Skip/select_options.json",
       "sizeBytes": 102,
       "sha256": "8585ca3368566a6efe15ef52a816494ac2469470d7ac3b806d3d329cb4b36e88",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
     {
       "destinationRelativePath": "Assets/Highlighting/Json.xshd",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Highlighting/Json.xshd",
       "sizeBytes": 2397,
       "sha256": "b65b456623e147af11415e3eeb89610eaff48ed1489104dc1b60b9c10e779942",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
     {
       "destinationRelativePath": "Assets/Strings/gicli.md",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Strings/gicli.md",
       "sizeBytes": 1261,
       "sha256": "2c18890a361cd2f496be7e46199702b329dfdc7053a9b8ec848b1bbb57716e48",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
     {
       "destinationRelativePath": "Assets/Strings/md2html.html",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Strings/md2html.html",
       "sizeBytes": 211810,
       "sha256": "0ceff90433e625dd984140ff2b4eea0c77e0a741d92d2dc31d08aedc73df731c",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
@@ -9998,27 +9998,27 @@
     },
     {
       "destinationRelativePath": "Assets/Config/Pick/default_pick_white_lists.json",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Config/Pick/default_pick_white_lists.json",
-      "sizeBytes": 14710,
-      "sha256": "93627e10492b70c97047e05bdbbe7bace41b05e1d100f7298f12f41a6561c40d",
+      "sizeBytes": 14723,
+      "sha256": "e02700c54068732014ba54fd56bf98132e0269dbf324de9d77ad77b80b788a9d",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
     {
       "destinationRelativePath": "Assets/Config/Pick/default_pick_black_lists.json",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Config/Pick/default_pick_black_lists.json",
       "sizeBytes": 88249,
       "sha256": "f607f1a466d58c8b5b225ecc606617f288d335d22440b30e23ca1ddcadd49ccf",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     },
@@ -10713,14 +10713,14 @@
     },
     {
       "destinationRelativePath": "Assets/Config/Pick/default_pick_fuzzy_white_lists.json",
-      "sourceId": "bettergi-assets-other-1.0.31-nupkg",
+      "sourceId": "bettergi-assets-other-1.0.32-nupkg",
       "memberPath": "contentFiles/any/any/Assets/Config/Pick/default_pick_fuzzy_white_lists.json",
       "sizeBytes": 1128,
       "sha256": "020de374ddeaa25a56c1378b0256ec9e9f19fdceadc74ca7d9e971ac46cb3215",
       "transformation": "relocate",
       "licenseEvidence": {
         "spdxId": "GPL-3.0",
-        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.31 signed NuGet package content (package has no separate license file)",
+        "source": "BetterGI upstream GPL-3.0 LICENSE; BetterGI.Assets.Other/1.0.32 signed NuGet package content (package has no separate license file)",
         "redistributionStatus": "allowed-under-GPLv3"
       }
     }

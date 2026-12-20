@@ -1,3 +1,5 @@
+using BetterGenshinImpact.Service.Notification.Model;
+using System.Collections.Generic;
 using System;
 using BetterGenshinImpact.Core.Recognition.OCR;
 using BetterGenshinImpact.Core.Recognition.ONNX;
@@ -29,7 +31,8 @@ public sealed class WindowsAutoDomainRuntimePlatform : IAutoDomainRuntimePlatfor
 
     public void AddAutoEatTrigger() => TaskTriggerDispatcher.Instance().AddTrigger("AutoEat", null);
 
-    public void Notify(AutoDomainNotification notification, string message)
+    public void Notify(AutoDomainNotification notification, string message,
+        IReadOnlyDictionary<string, int>? rewards = null)
     {
         var eventType = notification switch
         {
@@ -41,6 +44,8 @@ public sealed class WindowsAutoDomainRuntimePlatform : IAutoDomainRuntimePlatfor
         };
         if (notification == AutoDomainNotification.Retry)
             NotifyService.Event(eventType).Error(message);
+        else if (notification is AutoDomainNotification.End or AutoDomainNotification.Reward)
+            DomainNotificationData.CreateSuccess(eventType, message, rewards).Send();
         else
             NotifyService.Event(eventType).Success(message);
     }

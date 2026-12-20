@@ -574,6 +574,7 @@
     <Compile Include="../BetterGenshinImpact/Service/Notification/Converter/DateTimeJsonConverter.cs" Link="Service/Notification/Converter/DateTimeJsonConverter.cs" />
     <Compile Include="../BetterGenshinImpact/Service/Notification/Converter/ImageToBase64Converter.cs" Link="Service/Notification/Converter/ImageToBase64Converter.cs" />
     <Compile Include="../BetterGenshinImpact/Service/Notification/Model/BaseNotificationData.cs" Link="Service/Notification/Model/BaseNotificationData.cs" />
+    <Compile Include="../BetterGenshinImpact/Service/Notification/Model/DomainNotificationData.cs" Link="Service/Notification/Model/DomainNotificationData.cs" />
     <Compile Include="../BetterGenshinImpact/Service/Notification/Model/NotificationTestResult.cs" Link="Service/Notification/Model/NotificationTestResult.cs" />
     <Compile Include="../BetterGenshinImpact/Service/Notification/Model/Enum/NotificationEvent.cs" Link="Service/Notification/Model/Enum/NotificationEvent.cs" />
     <Compile Include="../BetterGenshinImpact/Service/Notification/Model/Enum/NotificationEventResult.cs" Link="Service/Notification/Model/Enum/NotificationEventResult.cs" />
@@ -647,6 +648,7 @@
 
   <ItemGroup>
     <None Include="../BetterGenshinImpact/GameTask/I18n/*.json" Link="GameTask/I18n/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../BetterGenshinImpact/GameTask/AutoBoss/Assets/AutoBossRoutes.json" Link="GameTask/AutoBoss/Assets/AutoBossRoutes.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- ==================== B9 Text Recognition Interfaces (linked shared source) ==================== -->

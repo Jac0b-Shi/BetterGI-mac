@@ -69,22 +69,7 @@ public static partial class Bv
     public static bool IsInMainUi(ImageRegion captureRa)
     {
         using var ra = captureRa.Find(ElementRecognition.Get("PaimonMenu", captureRa));
-        // 死亡界面派蒙图标仍在，IsInRevivePrompt 判不出，需要额外排除
-        return ra.IsExist() && !IsInRevivePrompt(captureRa) && !IsInReviveModal(captureRa);
-    }
-
-    /// <summary>是否停在死亡界面（底部「复苏」按钮）。IsInRevivePrompt 只看上半屏，判不出这种界面。</summary>
-    internal static bool IsInReviveModal(ImageRegion region) => CheckReviveModal(region, click: false);
-
-    /// <summary>死亡界面「复苏」按钮所在区域</summary>
-    private static Rect ReviveButtonRoi(ImageRegion region)
-    {
-        // PP-OCR 实测五种死亡界面：按钮 cy 0.911~0.944，标题 0.812、说明文字 0.848，下界取 0.88 即可排除干扰
-        return new Rect(
-            (int)(region.Width * 0.25),
-            (int)(region.Height * 0.88),
-            (int)(region.Width * 0.50),
-            (int)(region.Height * 0.10));
+        return ra.IsExist() && !IsInRevivePrompt(captureRa);
     }
 
     /// <summary>
@@ -276,49 +261,26 @@ public static partial class Bv
     /// </summary>
     /// <param name="region"></param>
     /// <returns></returns>
-    public static bool ClickIfInReviveModal(ImageRegion region) => CheckReviveModal(region, click: true);
-
-    private static bool CheckReviveModal(ImageRegion region, bool click)
+    public static bool ClickIfInReviveModal(ImageRegion region)
     {
         var list = region.FindMulti(new RecognitionObject
         {
             RecognitionType = RecognitionTypes.Ocr,
-            RegionOfInterest = ReviveButtonRoi(region)
+            RegionOfInterest = new Rect(0, region.Height / 4 * 3, region.Width, region.Height / 4)
         });
 
         try
         {
             string revival = GameTextService.Instance.Get(GameTextKeys.Common.Revive);
-            // 文本说明同样含有「复苏」，只匹配按钮本身。
-            var button = list.FirstOrDefault(r => IsReviveButtonText(r.Text, revival));
-            if (click)
-            {
-                button?.Click();
-            }
-
+            var button = list.FirstOrDefault(r => r.Text.Contains(revival));
+            button?.Click();
             return button != null;
         }
         finally
         {
             foreach (var match in list)
-            {
                 match.Dispose();
-            }
         }
-    }
-
-    /// <summary>这段文本是不是「复苏」按钮本身（允许带手柄图标等 1 个多余字符，用长度排除说明文字）</summary>
-    private static bool IsReviveButtonText(string text, string revival)
-    {
-        // 去掉空白再比较：按钮文案常被 OCR 切成「复 苏」
-        static string Normalize(string s) => string.Concat(s.Where(c => !char.IsWhiteSpace(c)));
-
-        var normalized = Normalize(text);
-        var label = Normalize(revival);
-        // 只放行 1 个多余字符：实测「复苏完成」（4 字）不该算按钮，而按钮带图标最多多 1 个
-        return label.Length > 0
-               && normalized.Length <= label.Length + 1
-               && normalized.Contains(label, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

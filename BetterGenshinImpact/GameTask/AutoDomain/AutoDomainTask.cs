@@ -264,7 +264,7 @@ public partial class AutoDomainTask : ISoloTask<Dictionary<string, int>>
             await Delay(2000, ct);
 
             await ArtifactSalvage();
-            _runtime.Notify(AutoDomainNotification.End, "自动秘境结束");
+            _runtime.Notify(AutoDomainNotification.End, "自动秘境结束", _rewardSummary);
             return new Dictionary<string, int>(_rewardSummary);
         }
         finally
@@ -1594,10 +1594,9 @@ public partial class AutoDomainTask : ISoloTask<Dictionary<string, int>>
             // 继续向下执行
         }
 
-        _runtime.Notify(AutoDomainNotification.Reward, "自动秘境奖励领取");
-
         Sleep(1000, _ct);
-        await TryRecognizeRewardResult();
+        var rewards = await TryRecognizeRewardResult();
+        _runtime.Notify(AutoDomainNotification.Reward, "自动秘境奖励领取", rewards);
         if (_guidePlanning && UpdateGuideAfterReward(isLastTurn)) isLastTurn = true;
 
         for (var i = 0; i < 30; i++)
@@ -1665,11 +1664,15 @@ public partial class AutoDomainTask : ISoloTask<Dictionary<string, int>>
         throw new NormalEndException("未检测到秘境结束，可能是背包物品已满。");
     }
 
-    private async Task TryRecognizeRewardResult()
+    /// <summary>
+    /// 识别本轮奖励并计入累计汇总。未启用识别、结果页未就绪或识别失败时返回 null，取消和正常结束异常继续向上抛出。
+    /// </summary>
+    /// <returns>本轮奖励；识别结果可能为空字典，未完成识别时为 null。</returns>
+    private async Task<Dictionary<string, int>?> TryRecognizeRewardResult()
     {
         if (!_taskParam.ShouldRecognizeRewards() || (_guideRewardResolutionUnsupported && !_taskParam.RewardRecognitionEnabled))
         {
-            return;
+            return null;
         }
 
         try
@@ -1677,7 +1680,7 @@ public partial class AutoDomainTask : ISoloTask<Dictionary<string, int>>
             if (!await WaitForRewardResultReady())
             {
                 Logger.LogWarning("自动秘境：奖励结果页未检测到退出按钮，已跳过本轮奖励识别");
-                return;
+                return null;
             }
 
             // 使用多页识别（自动检测是否需要翻页）
@@ -1700,11 +1703,15 @@ public partial class AutoDomainTask : ISoloTask<Dictionary<string, int>>
             {
                 Logger.LogWarning("自动秘境：本轮奖励识别结果为空");
             }
+
+            return rewards;
         }
         catch (Exception e) when (e is not OperationCanceledException and not NormalEndException)
         {
             Logger.LogWarning(e, "自动秘境：奖励识别失败，已跳过本轮奖励汇总");
         }
+
+        return null;
     }
 
     private async Task<bool> WaitForRewardResultReady()
