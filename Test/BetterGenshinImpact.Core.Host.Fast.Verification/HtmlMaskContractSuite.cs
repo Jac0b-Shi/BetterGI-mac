@@ -20,10 +20,10 @@ public sealed class HtmlMaskContractSuite : IVerificationSuite
         var root = Path.Combine(
             Path.GetTempPath(), $"bettergi-html-mask-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path.Combine(root, "assets"));
-        var calls = new List<(string Method, JObject? Parameters, TimeSpan? ResponseTimeout)>();
-        using var mask = new MacHtmlMask(root, (method, parameters, responseTimeout) =>
+        var calls = new List<(string Method, JObject? Parameters)>();
+        using var mask = new MacHtmlMask(root, (method, parameters) =>
         {
-            calls.Add((method, parameters, responseTimeout));
+            calls.Add((method, parameters));
             return method switch
             {
                 "htmlMask.show" => JObject.FromObject(new
@@ -34,11 +34,7 @@ public sealed class HtmlMaskContractSuite : IVerificationSuite
                 "htmlMask.list" => JObject.FromObject(new { windowIds = new[] { "window-1" } }),
                 "htmlMask.exists" => JObject.FromObject(new { exists = true }),
                 "htmlMask.getClickThrough" => JObject.FromObject(new { enabled = true }),
-                "htmlMask.request" => JObject.FromObject(new { responseJSON = """{"ready":true}""" }),
-                "htmlMask.receive" => JObject.FromObject(new
-                {
-                    message = new { url = "/event", data = new { value = 2 } }
-                }),
+                "htmlMask.response" => JObject.FromObject(new { responseJSON = """{"ready":true}""" }),
                 "htmlMask.poll" => JObject.FromObject(new
                 {
                     message = new { url = "/poll", data = true }
@@ -68,7 +64,7 @@ public sealed class HtmlMaskContractSuite : IVerificationSuite
         context.Require(
             id == "window-1" &&
             response == """{"ready":true}""" &&
-            JObject.Parse(received!).Value<string>("url") == "/event" &&
+            JObject.Parse(received!).Value<string>("url") == "/poll" &&
             JObject.Parse(polled!).Value<string>("url") == "/poll" &&
             JArray.Parse(all).Count == 2 &&
             mask.Exists(id) &&
@@ -79,7 +75,7 @@ public sealed class HtmlMaskContractSuite : IVerificationSuite
         var show = calls.Single(call => call.Method == "htmlMask.show").Parameters!;
         var send = calls.Single(call => call.Method == "htmlMask.send").Parameters!;
         var request = calls.Single(call => call.Method == "htmlMask.request");
-        var receive = calls.Single(call => call.Method == "htmlMask.receive");
+        var finish = calls.Single(call => call.Method == "htmlMask.finishRequest");
         context.Require(
             show.Value<string>("url") == new Uri(
                 Path.Combine(root, "assets", "progress-mask.html")).AbsoluteUri &&
@@ -88,9 +84,29 @@ public sealed class HtmlMaskContractSuite : IVerificationSuite
             send["data"]?.Value<int>("progress") == 25,
             "Mac htmlMask did not preserve the script root or structured JSON payload.");
         context.Require(
-            request.ResponseTimeout == TimeSpan.FromSeconds(6) &&
-            receive.ResponseTimeout == Timeout.InfiniteTimeSpan,
-            "Mac htmlMask did not preserve caller-defined finite and infinite response deadlines.");
+            request.Parameters?.Value<string>("requestId") is { Length: > 0 } requestId &&
+            finish.Parameters?.Value<string>("requestId") == requestId,
+            "Mac htmlMask did not release the matching request.");
+
+        using var stop = new CancellationTokenSource();
+        var released = false;
+        using var waiting = new MacHtmlMask(root, (method, _) =>
+        {
+            if (method == "htmlMask.response")
+                stop.Cancel();
+            if (method == "htmlMask.finishRequest")
+                released = true;
+            return JObject.FromObject(new { acknowledged = true });
+        }, stop.Token);
+        try
+        {
+            await waiting.Request(id, "/wait", "{}");
+            throw new InvalidOperationException("An unlimited request ignored script cancellation.");
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            context.Require(released, "A cancelled request retained its Swift response slot.");
+        }
 
         context.Require(
             Throws<ArgumentException>(() =>

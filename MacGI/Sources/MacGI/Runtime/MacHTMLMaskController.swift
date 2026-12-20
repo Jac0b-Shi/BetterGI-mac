@@ -6,14 +6,12 @@ enum MacHTMLMaskError: LocalizedError {
     case invalidParameters(String)
     case missingWindow(String)
     case navigationRejected(String)
-    case requestTimedOut
 
     var errorDescription: String? {
         switch self {
         case .invalidParameters(let message): message
         case .missingWindow(let id): "HTML 遮罩窗口不存在或已关闭：\(id)"
         case .navigationRejected(let url): "HTML 遮罩拒绝访问：\(url)"
-        case .requestTimedOut: "HTML 遮罩请求超时。"
         }
     }
 }
@@ -55,7 +53,7 @@ final class MacHTMLMaskController: NSObject, WKScriptMessageHandler, WKNavigatio
 
     private struct PendingResponse {
         let windowID: String
-        let continuation: CheckedContinuation<String?, Error>
+        var responseJSON: String?
     }
 
     private weak var appState: AppState?
@@ -111,18 +109,30 @@ final class MacHTMLMaskController: NSObject, WKScriptMessageHandler, WKNavigatio
             return ["acknowledged": true]
         case "htmlMask.request":
             let record = try requiredWindow(parameters)
-            let response = try await request(
-                record: record,
+            let requestID = try requiredString(parameters, "requestId")
+            pendingResponses[requestID] = PendingResponse(windowID: record.id)
+            try await dispatchMessage(
+                to: record,
                 url: try requiredString(parameters, "url"),
                 data: parameters?["data"] ?? NSNull(),
-                timeoutMilliseconds: try optionalInt(parameters, "timeoutMs") ?? 0)
-            let value: Any = response ?? NSNull()
+                requestID: requestID)
+            return ["acknowledged": true]
+        case "htmlMask.response":
+            let record = try requiredWindow(parameters)
+            let requestID = try requiredString(parameters, "requestId")
+            guard let pending = pendingResponses[requestID], pending.windowID == record.id else {
+                throw MacHTMLMaskError.invalidParameters("HTML 遮罩请求已结束。")
+            }
+            let value: Any = pending.responseJSON ?? NSNull()
             return ["responseJSON": value]
-        case "htmlMask.receive":
-            let message = try await receive(
-                windowID: try requiredString(parameters, "windowId"),
-                timeoutMilliseconds: try optionalInt(parameters, "timeoutMs") ?? 0)
-            return ["message": message ?? NSNull()]
+        case "htmlMask.finishRequest":
+            let requestID = try requiredString(parameters, "requestId")
+            if let pending = pendingResponses.removeValue(forKey: requestID) {
+                windows[pending.windowID]?.pendingMessages.removeAll {
+                    $0["requestId"] as? String == requestID
+                }
+            }
+            return ["acknowledged": true]
         case "htmlMask.poll":
             let id = try requiredString(parameters, "windowId")
             _ = try window(id)
@@ -234,8 +244,7 @@ final class MacHTMLMaskController: NSObject, WKScriptMessageHandler, WKNavigatio
             value.windowID == id ? key : nil
         }
         for requestID in responseIDs {
-            pendingResponses.removeValue(forKey: requestID)?.continuation.resume(
-                throwing: MacHTMLMaskError.missingWindow(id))
+            pendingResponses.removeValue(forKey: requestID)
         }
         if windows.isEmpty {
             synchronizationTimer?.invalidate()
@@ -257,67 +266,6 @@ final class MacHTMLMaskController: NSObject, WKScriptMessageHandler, WKNavigatio
         if !enabled, shouldPresentWindows {
             record.panel.orderFrontRegardless()
         }
-    }
-
-    private func request(
-        record: WindowRecord,
-        url: String,
-        data: Any,
-        timeoutMilliseconds: Int
-    ) async throws -> String? {
-        guard timeoutMilliseconds >= 0 else {
-            throw MacHTMLMaskError.invalidParameters("timeoutMs 不能为负数。")
-        }
-        let requestID = UUID().uuidString
-        return try await withCheckedThrowingContinuation { continuation in
-            pendingResponses[requestID] = PendingResponse(
-                windowID: record.id,
-                continuation: continuation)
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                do {
-                    try await self.dispatchMessage(
-                        to: record,
-                        url: url,
-                        data: data,
-                        requestID: requestID)
-                } catch {
-                    self.pendingResponses.removeValue(forKey: requestID)?
-                        .continuation.resume(throwing: error)
-                }
-            }
-            if timeoutMilliseconds > 0 {
-                Task { @MainActor [weak self] in
-                    try? await Task.sleep(
-                        for: .milliseconds(timeoutMilliseconds))
-                    self?.pendingResponses.removeValue(forKey: requestID)?
-                        .continuation.resume(throwing: MacHTMLMaskError.requestTimedOut)
-                }
-            }
-        }
-    }
-
-    private func receive(
-        windowID: String,
-        timeoutMilliseconds: Int
-    ) async throws -> Any? {
-        guard timeoutMilliseconds >= 0 else {
-            throw MacHTMLMaskError.invalidParameters("timeoutMs 不能为负数。")
-        }
-        _ = try window(windowID)
-        let started = ContinuousClock.now
-        while windows[windowID] != nil {
-            if let message = dequeueMessage(windowID: windowID) {
-                return message
-            }
-            if timeoutMilliseconds > 0,
-               started.duration(to: .now) >= .milliseconds(timeoutMilliseconds)
-            {
-                return nil
-            }
-            try await Task.sleep(for: .milliseconds(50))
-        }
-        return nil
     }
 
     private func dequeueMessage(windowID: String) -> [String: Any]? {
@@ -365,15 +313,10 @@ final class MacHTMLMaskController: NSObject, WKScriptMessageHandler, WKNavigatio
         else { return }
 
         let requestID = body["requestId"] as? String
-        if let requestID,
-           let pending = pendingResponses.removeValue(forKey: requestID)
-        {
-            do {
-                pending.continuation.resume(
-                    returning: try serializeJSON(body["data"] ?? NSNull()))
-            } catch {
-                pending.continuation.resume(throwing: error)
-            }
+        if let requestID, requestID.hasPrefix("core-") {
+            guard let pending = pendingResponses[requestID], pending.windowID == record.id,
+                  pending.responseJSON == nil else { return }
+            pendingResponses[requestID]?.responseJSON = (try? serializeJSON(body["data"] ?? NSNull())) ?? "null"
             return
         }
         incomingMessages[record.id, default: []].append([
@@ -567,18 +510,6 @@ final class MacHTMLMaskController: NSObject, WKScriptMessageHandler, WKNavigatio
                 "HTML 遮罩参数 \(name) 缺失。")
         }
         return value
-    }
-
-    private func optionalInt(
-        _ parameters: [String: Any]?,
-        _ name: String
-    ) throws -> Int? {
-        guard let raw = parameters?[name] else { return nil }
-        guard let value = raw as? NSNumber else {
-            throw MacHTMLMaskError.invalidParameters(
-                "HTML 遮罩参数 \(name) 必须是整数。")
-        }
-        return value.intValue
     }
 
     private func serializeJSON(_ value: Any) throws -> String {

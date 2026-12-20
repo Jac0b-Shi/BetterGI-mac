@@ -4130,7 +4130,7 @@ static OpenCvSharp.Mat BuildGroundTruthBigMapFrame(
         OpenCvSharp.ImreadModes.Color);
     Require(!scaleButton.Empty(), "MapScaleButton fixture image did not decode.");
     using (var target = new OpenCvSharp.Mat(frame,
-               new OpenCvSharp.Rect(30, 456, scaleButton.Width, scaleButton.Height)))
+               new OpenCvSharp.Rect(35, 456, scaleButton.Width, scaleButton.Height)))
         scaleButton.CopyTo(target);
     return frame;
 }
