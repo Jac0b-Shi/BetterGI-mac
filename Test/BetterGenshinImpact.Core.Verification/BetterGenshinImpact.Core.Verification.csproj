@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\BetterGenshinImpact\GameTask\AutoBoss\Assets\Pathing\雷音权现前往.json"
+    <None Include="..\..\BetterGenshinImpact\GameTask\AutoBoss\Assets\pathing\normal\雷音权现.json"
           Link="Fixtures\雷音权现前往.json"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\BetterGenshinImpact.UnitTest\Assets\AutoFight\联机满编\*.png"

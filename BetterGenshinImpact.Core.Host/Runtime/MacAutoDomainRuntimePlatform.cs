@@ -1,3 +1,5 @@
+using BetterGenshinImpact.Service.Notification.Model;
+using System.Collections.Generic;
 using BetterGenshinImpact.Core.Recognition;
 using BetterGenshinImpact.Core.Recognition.OCR;
 using BetterGenshinImpact.Core.Recognition.ONNX;
@@ -35,7 +37,8 @@ public sealed class MacAutoDomainRuntimePlatform(
 
     public IDisposable AddAutoEatTriggerLease() => GameTaskManager.RequestTriggerLease("AutoEat", null);
 
-    public void Notify(AutoDomainNotification notification, string message)
+    public void Notify(AutoDomainNotification notification, string message,
+        IReadOnlyDictionary<string, int>? rewards = null)
     {
         var eventName = notification switch
         {
@@ -46,10 +49,11 @@ public sealed class MacAutoDomainRuntimePlatform(
             _ => throw new ArgumentOutOfRangeException(
                 nameof(notification), notification, null),
         };
-        var notificationData = NotifyService.Event(eventName);
         if (notification == AutoDomainNotification.Retry)
-            notificationData.Error(message);
+            NotifyService.Event(eventName).Error(message);
+        else if (notification is AutoDomainNotification.End or AutoDomainNotification.Reward)
+            DomainNotificationData.CreateSuccess(eventName, message, rewards).Send();
         else
-            notificationData.Success(message);
+            NotifyService.Event(eventName).Success(message);
     }
 }

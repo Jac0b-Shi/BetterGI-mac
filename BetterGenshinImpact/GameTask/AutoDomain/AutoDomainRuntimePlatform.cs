@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BetterGenshinImpact.Core.Recognition.OCR;
 using BetterGenshinImpact.Core.Recognition.ONNX;
 using BetterGenshinImpact.GameTask.Model;
@@ -23,5 +24,6 @@ public interface IAutoDomainRuntimePlatform
     void DrawCameraDirection(ImageRegion region, double angle);
     void AddAutoEatTrigger();
     System.IDisposable? AddAutoEatTriggerLease() { AddAutoEatTrigger(); return null; }
-    void Notify(AutoDomainNotification notification, string message);
+    void Notify(AutoDomainNotification notification, string message,
+        IReadOnlyDictionary<string, int>? rewards = null);
 }
