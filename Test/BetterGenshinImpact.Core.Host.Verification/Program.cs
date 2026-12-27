@@ -4113,7 +4113,8 @@ static OpenCvSharp.Mat BuildGroundTruthBigMapFrame(
         Path.Combine(runtimeRoot, "Assets", "Map", "Teyvat", "Teyvat_0_256.png"),
         OpenCvSharp.ImreadModes.Color);
     Require(!fullMap.Empty(), "Teyvat_0_256 big-map fixture image did not decode.");
-    var imageCenter2048 = new TeyvatMap().ConvertGenshinMapCoordinatesToImageCoordinates(
+    var map = new TeyvatMap();
+    var imageCenter2048 = map.ConvertGenshinMapCoordinatesToImageCoordinates(
         new OpenCvSharp.Point2f((float)genshinX, (float)genshinY));
     var centerX = (int)Math.Round(imageCenter2048.X / TeyvatMap.BigMap256ScaleTo2048);
     var centerY = (int)Math.Round(imageCenter2048.Y / TeyvatMap.BigMap256ScaleTo2048);
@@ -4125,6 +4126,25 @@ static OpenCvSharp.Mat BuildGroundTruthBigMapFrame(
     var frame = new OpenCvSharp.Mat();
     OpenCvSharp.Cv2.Resize(crop, frame, new OpenCvSharp.Size(1920, 1080),
         interpolation: OpenCvSharp.InterpolationFlags.Cubic);
+    // 底图不含游戏动态绘制的定位图标，按裁剪窗口和放大倍数还原可见参照点。
+    foreach (var (type, file) in new[] { ("TeleportWaypoint", "TeleportWaypoint.png"),
+                 ("Goddess", "StatueOfTheSeven.png"), ("OneTimeDomain", "Domain.png") })
+    {
+        using var icon = OpenCvSharp.Cv2.ImRead(
+            Path.Combine(sourceRoot, "QuickTeleport/Assets/1920x1080", file), OpenCvSharp.ImreadModes.Color);
+        Require(!icon.Empty(), $"Map icon {file} did not decode.");
+        foreach (var point in MapLazyAssets.Get().ScenesDic["Teyvat"].Points.Where(p => p.Type == type))
+        {
+            var pos = map.ConvertGenshinMapCoordinatesToImageCoordinates(
+                new OpenCvSharp.Point2f((float)point.X, (float)point.Y));
+            var x = (int)Math.Round((pos.X / TeyvatMap.BigMap256ScaleTo2048 - cropRect.X) * 4) - icon.Width / 2;
+            var y = (int)Math.Round((pos.Y / TeyvatMap.BigMap256ScaleTo2048 - cropRect.Y) * 4) - icon.Height / 2;
+            if (x < 0 || y < 0 || x + icon.Width > frame.Width || y + icon.Height > frame.Height)
+                continue;
+            using var region = new OpenCvSharp.Mat(frame, new OpenCvSharp.Rect(x, y, icon.Width, icon.Height));
+            icon.CopyTo(region);
+        }
+    }
     using var scaleButton = OpenCvSharp.Cv2.ImRead(
         Path.Combine(sourceRoot, "QuickTeleport/Assets/1920x1080/MapScaleButton.png"),
         OpenCvSharp.ImreadModes.Color);
